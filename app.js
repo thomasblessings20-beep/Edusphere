@@ -78,6 +78,7 @@ async function renderDeveloperDashboard(schools,user){
 function showSchoolRoleChooser(id){
  const m=currentMemberships.find(x=>x.school_id===id);if(!m)return;if(m.schools?.status==="suspended"){notify("This school has been suspended by the EduSphere developer.");return;}
  const school=m.schools||{},main=document.querySelector("main");
+ if(school.status==="pending"){main.innerHTML='<section class="workspace"><div class="workspace-head"><div><span class="eyebrow">SCHOOL REGISTRATION REVIEW</span><h1>'+escapeHtml(school.name)+'</h1><p>Your school application has been received and is awaiting EduSphere developer approval.</p></div><span class="status-tag status-pending">Pending approval</span></div><div class="workspace-note">You will be able to open the full school dashboard after the developer approves your school registration. Please check back later.</div><button class="btn btn-outline" id="back-schools">Back to my account</button></section>';document.getElementById("back-schools").onclick=loadWorkspace;return;}
  const roles=[
   {key:"school_admin",title:"School Admin",icon:"🏫",desc:"School settings, staff, classes, examinations and reports",allowed:["school_owner","school_admin"]},
   {key:"class_teacher",title:"Class Teacher",icon:"👩‍🏫",desc:"Class activities, subjects, questions and examinations",allowed:["teacher","class_teacher"]},
