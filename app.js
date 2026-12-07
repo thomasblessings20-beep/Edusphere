@@ -8,17 +8,24 @@ function notify(message){toast.textContent=message;toast.classList.add("show");s
 function closeModal(){modal.hidden=true}
 function showForm(mode){
  modal.hidden=false;
- const register=mode==="register";
+ const register=mode==="register",developer=mode==="developer";
  content.innerHTML=register?`<h2 id="modal-title">Register your school</h2><p class="sub">Create your secure school owner account. Your school will be submitted for platform approval.</p><form id="school-form">
  <label class="field"><span>School name</span><input name="school" required maxlength="120" placeholder="e.g. Bright Future Academy"></label>
  <label class="field"><span>Your full name</span><input name="fullName" required maxlength="100" placeholder="School proprietor / administrator"></label>
  <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="you@school.com"></label>
  <label class="field"><span>Phone number</span><input name="phone" autocomplete="tel" required placeholder="+234..."></label>
+ <label class="field"><span>School address</span><input name="address" required placeholder="Street / area"></label>
+ <label class="field"><span>City / town</span><input name="city" required></label>
+ <label class="field"><span>State</span><input name="state" required></label>
+ <label class="field"><span>Country</span><input name="country" value="Nigeria" required></label>
+ <label class="field"><span>School registration number (if available)</span><input name="registration_number"></label>
+ <label class="field"><span>School type</span><select name="school_type"><option value="private">Private</option><option value="public">Public / Government</option><option value="mission">Mission / Faith-based</option><option value="other">Other</option></select></label>
+ <label class="field"><span>School website (optional)</span><input name="website" type="url" placeholder="https://"></label>
  <label class="field"><span>Education level</span><select name="level"><option value="primary_secondary">Primary and secondary</option><option value="primary">Primary only</option><option value="secondary">Secondary only</option></select></label>
  <label class="field"><span>Create password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
  <button class="btn btn-primary" type="submit">Create school account →</button></form>
  <p class="switch-text">Already registered? <button class="text-button" data-action="login">Sign in</button></p>`:
- `<h2 id="modal-title">Welcome back</h2><p class="sub">Sign in to your EduSphere workspace.</p><form id="login-form">
+ `<h2 id="modal-title">${developer?"Developer sign in":"Welcome back"}</h2><p class="sub">${developer?"Sign in with the developer account authorised by EduSphere.":"Sign in to your EduSphere workspace."}</p><form id="login-form">
  <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="Your registered email"></label>
  <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
  <button class="btn btn-primary" type="submit">Sign in securely →</button></form>
@@ -30,7 +37,7 @@ function showForm(mode){
   try{
    const data=Object.fromEntries(new FormData(form));
    if(register){
-    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level}}});
+    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level,address:data.address,city:data.city,state:data.state,country:data.country,registration_number:data.registration_number,school_type:data.school_type,website:data.website}}});
     if(error)throw error;
     if(auth.session){await provisionSchool();await loadWorkspace();}
     else{content.innerHTML='<h2>Check your email</h2><p class="sub">EduSphere has created your account request. Open the confirmation link sent to your email, then return here and sign in to finish setting up your school.</p><button class="btn btn-primary" data-action="login">Continue to sign in</button>';content.querySelector('[data-action="login"]').onclick=()=>showForm("login");}
@@ -48,7 +55,8 @@ async function provisionSchool(){
 }
 async function loadWorkspace(){
  const {data:{user}}=await db.auth.getUser();if(!user)return;
- const {data:members,error}=await db.from("school_memberships").select("role,school_id,schools(id,name,status)").eq("user_id",user.id);
+ const developerResult=await db.functions.invoke("platform-console",{body:{action:"list_schools"}});if(!developerResult.error&&developerResult.data?.schools){await renderDeveloperDashboard(developerResult.data.schools,user);return;}
+ const {data:members,error}=await db.from("school_memberships").select("role,school_id,is_active,schools(id,name,status)").eq("user_id",user.id).eq("is_active",true);
  if(error)throw error;currentMemberships=members||[];
  closeModal();
  if(!currentMemberships.length){content.innerHTML='<h2>Account awaiting access</h2><p class="sub">Your account is signed in, but it is not yet connected to a school. Ask your school administrator for an invitation.</p>';modal.hidden=false;return;}
@@ -57,8 +65,18 @@ async function loadWorkspace(){
  document.getElementById("signout").onclick=async()=>{await db.auth.signOut();location.reload()};
  document.querySelectorAll(".open-school").forEach(b=>b.onclick=()=>showSchoolRoleChooser(b.dataset.school));
 }
+async function renderDeveloperDashboard(schools,user){
+ closeModal();currentMemberships=[];
+ const main=document.querySelector("main");
+ const cards=schools.map(s=>{const people=s.memberships||[],admins=people.filter(x=>x.role==="school_admin").length,owners=people.filter(x=>x.role==="school_owner").length;return '<article class="developer-school-card"><div class="developer-card-head"><span class="role-login-icon">🏫</span><span class="status-tag status-'+escapeHtml(s.status)+'">'+escapeHtml(s.status)+'</span></div><h3>'+escapeHtml(s.name)+'</h3><p>'+escapeHtml([s.address,s.city,s.state,s.country].filter(Boolean).join(", "))+'</p><div class="developer-school-meta"><span>Owner accounts: '+owners+'</span><span>School admins: '+admins+'</span><span>Registered: '+new Date(s.created_at).toLocaleDateString()+'</span></div><div class="developer-actions">'+(s.status==="active"?'<button class="btn btn-outline school-suspend" data-id="'+s.id+'">Suspend school</button>':'<button class="btn btn-primary school-approve" data-id="'+s.id+'">'+(s.status==="suspended"?"Reactivate school":"Approve school")+'</button>')+'<button class="btn btn-outline assign-admin" data-id="'+s.id+'" '+(s.status!=="active"?'disabled':'')+'>＋ Assign school admin</button></div><form class="assign-admin-form" data-school="'+s.id+'" hidden><input name="full_name" required placeholder="Administrator full name"><input name="email" type="email" required placeholder="Administrator email"><input name="phone" placeholder="Phone (optional)"><button class="btn btn-primary">Send admin invitation</button></form></article>';}).join("");
+ main.innerHTML='<section class="developer-dashboard"><div class="workspace-head"><div><span class="eyebrow">EDUSPHERE PLATFORM CONTROL</span><h1>Developer dashboard</h1><p>Welcome, '+escapeHtml(user.user_metadata?.full_name||user.email)+' · Approve schools, assign administrators and control access.</p></div><button class="btn btn-outline" id="developer-signout">Sign out</button></div><div class="developer-summary"><div><b>'+schools.length+'</b><span>Registered schools</span></div><div><b>'+schools.filter(s=>s.status==="pending").length+'</b><span>Awaiting approval</span></div><div><b>'+schools.filter(s=>s.status==="active").length+'</b><span>Active schools</span></div><div><b>'+schools.filter(s=>s.status==="suspended").length+'</b><span>Restricted schools</span></div></div><div class="developer-heading"><div><span class="eyebrow">SCHOOL REGISTRATION</span><h2>Review and manage schools</h2><p>Each school submits its details through the public registration form. Approve it here before assigning its administrator.</p></div></div><div class="developer-school-grid">'+(cards||'<p class="empty-state">No schools have registered yet.</p>')+'</div></section>';
+ document.getElementById("developer-signout").onclick=async()=>{await db.auth.signOut();location.reload()};
+ main.querySelectorAll(".school-approve,.school-suspend").forEach(b=>b.onclick=async()=>{const action=b.classList.contains("school-approve")?(b.textContent.includes("Reactivate")?"reactivate_school":"approve_school"):"suspend_school";if(action==="suspend_school"&&!confirm("Suspend this school's access?"))return;b.disabled=true;const r=await db.functions.invoke("platform-console",{body:{action,school_id:b.dataset.id}});if(r.error){notify(r.error.message);b.disabled=false;}else{notify(r.data.message);const fresh=await db.functions.invoke("platform-console",{body:{action:"list_schools"}});if(!fresh.error)renderDeveloperDashboard(fresh.data.schools,user);}});
+ main.querySelectorAll(".assign-admin").forEach(b=>b.onclick=()=>{const form=main.querySelector('.assign-admin-form[data-school="'+b.dataset.id+'"]');form.hidden=!form.hidden;});
+ main.querySelectorAll(".assign-admin-form").forEach(form=>form.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(form)),btn=form.querySelector("button");btn.disabled=true;btn.textContent="Assigning…";const r=await db.functions.invoke("platform-console",{body:{action:"assign_school_admin",school_id:form.dataset.school,...d}});btn.disabled=false;btn.textContent="Send admin invitation";if(r.error)notify(r.error.message);else{notify(r.data.message);form.reset();form.hidden=true;}});
+}
 function showSchoolRoleChooser(id){
- const m=currentMemberships.find(x=>x.school_id===id);if(!m)return;
+ const m=currentMemberships.find(x=>x.school_id===id);if(!m)return;if(m.schools?.status==="suspended"){notify("This school has been suspended by the EduSphere developer.");return;}
  const school=m.schools||{},main=document.querySelector("main");
  const roles=[
   {key:"school_admin",title:"School Admin",icon:"🏫",desc:"School settings, staff, classes, examinations and reports",allowed:["school_owner","school_admin"]},
@@ -74,6 +92,7 @@ function showSchoolRoleChooser(id){
 async function showSchoolDashboard(id,portalRole){
  const membership=currentMemberships.find(x=>x.school_id===id);if(!membership)return;
  const permitted={school_admin:["school_owner","school_admin"],class_teacher:["teacher","class_teacher"],form_master:["form_master"],student:["student"]};
+ if(membership.schools?.status==="suspended"){notify("This school is suspended. Contact EduSphere support.");return;}
  if(!permitted[portalRole]?.includes(membership.role)){notify("This account is not assigned to that school role.");return;}
  const m={...membership,role:portalRole==="school_admin"?membership.role:portalRole};
  const school=m.schools||{},main=document.querySelector("main"),canManage=["school_owner","school_admin"].includes(m.role);
@@ -82,7 +101,7 @@ async function showSchoolDashboard(id,portalRole){
  const classSelect=document.getElementById("lesson-class"),subjectSelect=document.getElementById("lesson-subject");
  async function refresh(){
   const [cr,sr,lr]=await Promise.all([
-   db.from("classes").select("id,name,level").eq("school_id",id).order("name"),
+   db.from("classes").select("id,name,level,is_active").eq("school_id",id).eq("is_active",true).order("name"),
    db.from("subjects").select("id,name,code").eq("school_id",id).order("name"),
    db.from("lessons").select("id,title,body,published,created_at,classes(name),subjects(name)").eq("school_id",id).order("created_at",{ascending:false})
   ]);
