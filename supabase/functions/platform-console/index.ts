@@ -1,0 +1,60 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+Deno.serve(async(req:Request)=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+ const send=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
+ if(req.method!=="POST")return send({error:"Method not allowed"},405);
+ try{
+  const url=Deno.env.get("SUPABASE_URL")!,anon=Deno.env.get("SUPABASE_ANON_KEY")!,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const auth=req.headers.get("Authorization")||"";if(!auth.startsWith("Bearer "))return send({error:"Sign in is required."},401);
+  const callerClient=createClient(url,anon,{global:{headers:{Authorization:auth}}});
+  const {data:{user},error}=await callerClient.auth.getUser();if(error||!user)return send({error:"Your session is invalid."},401);
+  const admin=createClient(url,service,{auth:{autoRefreshToken:false,persistSession:false}});
+  const {data:dev}=await admin.from("platform_developers").select("user_id").eq("user_id",user.id).eq("is_active",true).maybeSingle();
+  const body=await req.json(),action=String(body.action||""),schoolId=body.school_id?String(body.school_id):null;
+  const log=async(sid:string|null,name:string,details:unknown)=>{await admin.from("school_audit_logs").insert({school_id:sid,actor_id:user.id,action:name,details:details||{}});};
+  if(action==="list_schools"){
+   if(!dev)return send({error:"Developer access has not been assigned to this account."},403);
+   const {data,error}=await admin.from("schools").select("*").order("created_at",{ascending:false});if(error)throw error;
+   const {data:counts}=await admin.from("school_memberships").select("school_id,role,is_active");
+   return send({schools:(data||[]).map(s=>({...s,memberships:(counts||[]).filter(m=>m.school_id===s.id)}))});
+  }
+  if(["approve_school","suspend_school","reactivate_school"].includes(action)){
+   if(!dev)return send({error:"Developer access is required."},403);if(!schoolId)return send({error:"School is required."},400);
+   const status=action==="suspend_school"?"suspended":"active",update:Record<string,unknown>={status};
+   if(status==="active"){update.approved_at=new Date().toISOString();update.approved_by=user.id;}
+   const {data,error}=await admin.from("schools").update(update).eq("id",schoolId).select("id,name,status").single();if(error)throw error;
+   await log(schoolId,action,{status});return send({school:data,message:status==="active"?"School access activated.":"School access suspended."});
+  }
+  if(action==="assign_school_admin"){
+   if(!dev)return send({error:"Developer access is required."},403);
+   const email=String(body.email||"").trim().toLowerCase(),fullName=String(body.full_name||"").trim(),phone=String(body.phone||"").trim();
+   if(!schoolId||!email||!fullName)return send({error:"School, administrator name and email are required."},400);
+   const {data:school,error:schoolError}=await admin.from("schools").select("id,name,status").eq("id",schoolId).single();if(schoolError)throw schoolError;
+   if(school.status!=="active")return send({error:"Approve the school before assigning its administrator."},400);
+   const {data:list,error:listError}=await admin.auth.admin.listUsers({page:1,perPage:1000});if(listError)throw listError;
+   let target=list.users.find((u:any)=>u.email?.toLowerCase()===email)||null;
+   if(!target){const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://thomasblessings20-beep.github.io/Edusphere/",data:{full_name:fullName,school_id:schoolId,invited_role:"school_admin"}});if(inviteError)throw inviteError;target=invited.user;}
+   if(!target)return send({error:"Could not create or locate this administrator account."},400);
+   const {error:profileError}=await admin.from("profiles").upsert({id:target.id,full_name:fullName,phone:phone||null},{onConflict:"id"});if(profileError)throw profileError;
+   const {error:memberError}=await admin.from("school_memberships").upsert({school_id:schoolId,user_id:target.id,role:"school_admin",is_active:true},{onConflict:"school_id,user_id"});if(memberError)throw memberError;
+   await log(schoolId,"assign_school_admin",{email,full_name:fullName,user_id:target.id});
+   return send({success:true,message:"School administrator assigned. "+(target.email_confirmed_at?"The existing account can sign in.":"An invitation email has been sent.")});
+  }
+  if(["toggle_school_user","toggle_class","toggle_student"].includes(action)){
+   if(!schoolId)return send({error:"School is required."},400);
+   const {data:member}=await admin.from("school_memberships").select("role,is_active").eq("school_id",schoolId).eq("user_id",user.id).maybeSingle();
+   const isSchoolAdmin=!!member&&member.is_active&&["school_owner","school_admin"].includes(member.role);
+   if(!dev&&!isSchoolAdmin)return send({error:"School administrator access is required."},403);
+   const active=body.is_active===true,recordId=String(body.record_id||"");if(!recordId)return send({error:"Select a record."},400);
+   let query:any;
+   if(action==="toggle_school_user")query=admin.from("school_memberships").update({is_active:active}).eq("school_id",schoolId).eq("user_id",recordId);
+   else if(action==="toggle_class")query=admin.from("classes").update({is_active:active}).eq("school_id",schoolId).eq("id",recordId);
+   else query=admin.from("student_records").update({is_active:active}).eq("school_id",schoolId).eq("id",recordId);
+   const {data,error:updateError}=await query.select("*").maybeSingle();if(updateError)throw updateError;if(!data)return send({error:"Record not found."},404);
+   await log(schoolId,action,{record_id:recordId,is_active:active});return send({success:true,message:active?"Access activated.":"Access deactivated."});
+  }
+  return send({error:"Unknown platform action."},400);
+ }catch(error){return send({error:error instanceof Error?error.message:"Unexpected error."},400);}
+});
