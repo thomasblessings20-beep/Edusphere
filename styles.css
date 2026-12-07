@@ -144,3 +144,10 @@ button:disabled{opacity:.65;cursor:wait}
 .grade-scale-row b{color:#1c4d85}.grade-scale-row small{color:#74839a}
 .export-results{display:inline-block;margin:8px 0;color:#245d9e;font-size:12px}
 @media(max-width:700px){.cbt-shell{padding:12px}.cbt-head{flex-direction:column}.cbt-timer{position:static}.theory-mark-form{grid-template-columns:1fr}.theory-question,.theory-mark-form button{grid-column:1}.grade-scale-form{grid-template-columns:1fr 1fr}.grade-scale-form .btn{grid-column:1/-1}}
+
+.school-account-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.school-account-form label{display:block;font-size:12px;font-weight:700;color:#4b617d}
+.school-account-form input,.school-account-form select{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #dce5f0;border-radius:9px;font-size:12px;background:#fff}
+.school-account-form button,.school-account-form p{grid-column:1/-1}
+.school-account-form .btn{margin:0}
+@media(max-width:650px){.school-account-form{grid-template-columns:1fr}}
