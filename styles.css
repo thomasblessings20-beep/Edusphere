@@ -47,3 +47,6 @@ button:disabled{opacity:.65;cursor:wait}
 .lesson-row .status-tag{flex-shrink:0}
 .empty-state{padding:13px;color:#8794a7;font-size:13px;background:#f8fafc;border-radius:10px}
 @media(max-width:720px){.school-tools{padding:15px}.tool-columns{grid-template-columns:1fr}.tool-heading h2{font-size:22px}.tool-form,.tool-list{padding:16px}}
+
+/* Installable app controls */
+.btn-install{background:#eaf2ff;color:#205db2;border:1px solid #d8e7ff;padding:10px 13px}.btn-install[hidden]{display:none!important}@media(max-width:760px){.topbar{padding:0 16px}.top-actions{gap:5px}.btn-install{font-size:11px;padding:9px 10px}.top-actions .btn-quiet{padding:9px 10px}.top-actions .btn-primary{padding:9px 11px}}
