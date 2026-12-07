@@ -29,8 +29,8 @@ function showForm(mode){
  <label class="field"><span>Full name</span><input name="fullName" required maxlength="100" autocomplete="name" placeholder="Your full name"></label>
  <label class="field"><span>Authorised email address</span><input name="email" type="email" value="reeceaondowase@gmail.com" readonly></label>
  <label class="field"><span>Create password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
- <button class="btn btn-primary" type="submit">Create Super Admin account →</button></form>
- <p class="exam-hint">Your Super Admin access is only activated after you verify this email address. Never share your password.</p>
+ <button class="btn btn-primary" type="submit">Send verification code →</button></form>
+ <p class="exam-hint">After creating your password, EduSphere will email you a verification code. Enter that code on the next screen to activate your one-time Super Admin registration.</p>
  <p class="switch-text">Already registered? <button class="text-button" data-action="developer">Sign in</button></p>`:
  `<h2 id="modal-title">${developer?"Developer sign in":"Welcome back"}</h2><p class="sub">${developer?"Sign in with the authorised EduSphere Super Admin account.":"Sign in to your EduSphere workspace."}</p><form id="login-form">
  <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="Your registered email" ${developer?'value="reeceaondowase@gmail.com"':''}></label>
@@ -57,13 +57,16 @@ function showForm(mode){
   try{
    const data=Object.fromEntries(new FormData(form));
    if(developerRegister){
-    const {data:created,error:createError}=await db.functions.invoke("claim-first-developer",{body:{action:"register",email:data.email,password:data.password,full_name:data.fullName,setup_code:data.setup_code}});
-    if(createError)throw new Error(createError.message||"Could not create the Super Admin account.");
-    if(created?.error)throw new Error(created.error);
-    const {error:loginError}=await db.auth.signInWithPassword({email:data.email,password:data.password});
-    if(loginError)throw loginError;
-    notify("Super Admin account created successfully.");
-    await loadWorkspace();
+    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName}}});
+    if(error)throw error;
+    if(auth.session){
+     const claim=await db.functions.invoke("claim-first-developer",{body:{action:"claim",full_name:data.fullName}});
+     if(claim.error)throw new Error(claim.error.message||"Could not activate Super Admin access.");
+     notify("Super Admin registration completed.");
+     await loadWorkspace();
+    }else{
+     showDeveloperVerification(data.email,data.fullName);
+    }
    }else if(register){
     const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level,address:data.address,city:data.city,state:data.state,country:data.country,registration_number:data.registration_number,school_type:data.school_type,website:data.website}}});
     if(error)throw error;
@@ -85,6 +88,21 @@ function showForm(mode){
    button.textContent=developerRegister?"Create Super Admin account →":register?"Create school account →":"Sign in securely →";
   }
  });
+}
+async function showDeveloperVerification(email,fullName){
+ content.innerHTML='<h2>Verify your email with code</h2><p class="sub">We sent a verification code to <b>'+escapeHtml(email)+'</b>. Enter the code from your email below to finish setting up your EduSphere Super Admin account.</p><form id="developer-verify-form"><label class="field"><span>Email verification code</span><input name="token" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="8" placeholder="Enter the code from your email"></label><button class="btn btn-primary" type="submit">Verify email and activate account →</button></form><p class="switch-text">Check your inbox and spam folder. The code is sent by Supabase Auth.</p>';
+ const form=document.getElementById("developer-verify-form");
+ form.onsubmit=async e=>{
+  e.preventDefault();const btn=form.querySelector("button"),token=new FormData(form).get("token").trim();btn.disabled=true;btn.textContent="Verifying email…";
+  try{
+   const verified=await db.auth.verifyOtp({email,token,type:"signup"});
+   if(verified.error)throw verified.error;
+   const claim=await db.functions.invoke("claim-first-developer",{body:{action:"claim",full_name:fullName}});
+   if(claim.error)throw new Error(claim.error.message||"Email verified, but Super Admin activation failed. Please contact support.");
+   notify("Email verified. Super Admin account activated.");
+   await loadWorkspace();
+  }catch(err){notify(err.message||"The code could not be verified. Check it and try again.");btn.disabled=false;btn.textContent="Verify email and activate account →";}
+ };
 }
 async function provisionSchool(){
  const {data:{session}}=await db.auth.getSession();if(!session)return;
