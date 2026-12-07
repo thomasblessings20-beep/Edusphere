@@ -48,6 +48,7 @@ Deno.serve(async(req:Request)=>{
    const isSchoolAdmin=!!member&&member.is_active&&["school_owner","school_admin"].includes(member.role);
    if(!dev&&!isSchoolAdmin)return send({error:"School administrator access is required."},403);
    const active=body.is_active===true,recordId=String(body.record_id||"");if(!recordId)return send({error:"Select a record."},400);
+   
    let query:any;
    if(action==="toggle_school_user")query=admin.from("school_memberships").update({is_active:active}).eq("school_id",schoolId).eq("user_id",recordId);
    else if(action==="toggle_class")query=admin.from("classes").update({is_active:active}).eq("school_id",schoolId).eq("id",recordId);
