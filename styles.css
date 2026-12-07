@@ -214,3 +214,10 @@ body{background:#102f59 url('./assets/campus-graduation.svg') center top/cover f
 .assign-admin-form input{padding:11px;border:1px solid #ffffff60;border-radius:9px;background:rgba(255,255,255,.94);color:#17365d}
 .status-pending{background:#fff1d4;color:#85530b}.status-active{background:#d9f7e8;color:#116b43}.status-suspended{background:#ffe0e0;color:#9d2828}
 @media(max-width:760px){body{background-attachment:scroll}.workspace,.developer-dashboard{margin:12px 10px;padding:20px 13px 45px;background-attachment:scroll}.admin-control-grid,.developer-school-grid{grid-template-columns:1fr}.developer-summary{grid-template-columns:repeat(2,1fr)}.hero{min-height:unset;background-position:center}.hero h1{font-size:43px}.hero .dashboard-preview{transform:none}}
+
+/* Transparent navigation and glass sign-in overlays */
+.topbar{background:rgba(5,25,49,.88);border-bottom:1px solid #ffffff32;backdrop-filter:blur(14px)}
+.topbar .brand,.topbar nav,.topbar nav a{color:#fff}.topbar .brand-accent{color:#9acbff}.topbar .brand small{color:#c7ddf5}.topbar .btn-quiet{color:#e9f4ff}
+footer{background:rgba(5,25,49,.84);color:#d9e9fb;border-top:1px solid #ffffff35}.footer-brand{color:#fff}
+.modal{background:rgba(6,29,55,.96);border:1px solid #ffffff50;color:#fff;backdrop-filter:blur(18px)}.modal h2,.modal-brand{color:#fff}.modal .sub,.modal .switch-text{color:#d5e8fb}.modal-close{background:rgba(255,255,255,.16);color:#fff}
+@media(max-width:650px){.topbar{background:rgba(5,25,49,.94)}.top-actions [data-action="developer"]{display:inline-flex;padding:8px 9px;font-size:10px}.top-actions .btn-quiet:not([data-action="developer"]){display:none}}
