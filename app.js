@@ -204,6 +204,7 @@ async function renderExamCentre(schoolId,role){
  await Promise.all([refreshRegister(),loadGradeScales()]);
 }
 
+function optionAnswerValue(option){const match=String(option).match(/^([A-Za-z0-9]+)[.)]\\s*/);return match?match[1]:String(option).trim();}
 async function renderStudentCBT(schoolId){
  const root=document.getElementById("exam-centre-content");if(!root)return;
  const {data:{user}}=await db.auth.getUser();
@@ -221,8 +222,8 @@ async function renderStudentCBT(schoolId){
   const r=await db.rpc("start_student_exam",{p_exam_id:examId});if(r.error){panel.innerHTML='<div class="exam-empty">'+escapeHtml(r.error.message)+'</div>';return;}
   const exam=r.data,questions=exam.questions||[];let remaining=Math.max(0,exam.duration_minutes*60-Math.floor((Date.now()-new Date(exam.started_at).getTime())/1000));let submitted=false;
   const renderQuestion=(q,i)=>{const saved=exam.answers?.[q.id];let control="";
-   if(q.question_type==="single_choice")control=(q.options||[]).map((o,j)=>'<label class="cbt-option"><input type="radio" name="q_'+q.id+'" value="'+escapeHtml(o)+'" '+(saved===o?'checked':'')+'><span>'+escapeHtml(o)+'</span></label>').join("");
-   else if(q.question_type==="multiple_choice")control=(q.options||[]).map(o=>'<label class="cbt-option"><input type="checkbox" name="q_'+q.id+'" value="'+escapeHtml(o)+'" '+((Array.isArray(saved)?saved:[]).includes(o)?'checked':'')+'><span>'+escapeHtml(o)+'</span></label>').join("");
+   if(q.question_type==="single_choice")control=(q.options||[]).map((o,j)=>'<label class="cbt-option"><input type="radio" name="q_'+q.id+'" value="'+escapeHtml(optionAnswerValue(o))+'" '+(saved===optionAnswerValue(o)?'checked':'')+'><span>'+escapeHtml(o)+'</span></label>').join("");
+   else if(q.question_type==="multiple_choice")control=(q.options||[]).map(o=>'<label class="cbt-option"><input type="checkbox" name="q_'+q.id+'" value="'+escapeHtml(optionAnswerValue(o))+'" '+((Array.isArray(saved)?saved:[]).includes(optionAnswerValue(o))?'checked':'')+'><span>'+escapeHtml(o)+'</span></label>').join("");
    else if(q.question_type==="essay")control='<textarea name="q_'+q.id+'" rows="5" placeholder="Write your answer here">'+escapeHtml(saved||"")+'</textarea>';
    else control='<input name="q_'+q.id+'" value="'+escapeHtml(saved||"")+'" placeholder="Type your answer">';
    return '<article class="cbt-question"><div class="cbt-q-meta"><b>Question '+(i+1)+'</b><span>'+q.marks+' marks</span></div><p>'+escapeHtml(q.question_text)+'</p><div class="cbt-controls">'+control+'</div></article>';
