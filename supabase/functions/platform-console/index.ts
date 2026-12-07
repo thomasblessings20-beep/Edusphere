@@ -65,13 +65,13 @@ Deno.serve(async(req:Request)=>{
    if(!dev&&!isSchoolAdmin)return send({error:"School administrator access is required."},403);
    const active=body.is_active===true,recordId=String(body.record_id||"");if(!recordId)return send({error:"Select a record."},400);
    
+   if(action==="toggle_school_user"&&!dev){const {data:target}=await admin.from("school_memberships").select("role").eq("school_id",schoolId).eq("user_id",recordId).maybeSingle();if(target?.role==="school_owner"||recordId===user.id)return send({error:"A school administrator cannot deactivate the school owner or their own account."},403);}
    let query:any;
    if(action==="toggle_school_user")query=admin.from("school_memberships").update({is_active:active}).eq("school_id",schoolId).eq("user_id",recordId);
    else if(action==="toggle_class")query=admin.from("classes").update({is_active:active}).eq("school_id",schoolId).eq("id",recordId);
    else query=admin.from("student_records").update({is_active:active}).eq("school_id",schoolId).eq("id",recordId);
    const {data,error:updateError}=await query.select("*").maybeSingle();if(updateError)throw updateError;if(!data)return send({error:"Record not found."},404);
    if(action==="toggle_student"&&data.user_id){const {error:memberError}=await admin.from("school_memberships").update({is_active:active}).eq("school_id",schoolId).eq("user_id",data.user_id);if(memberError)throw memberError;}
-   if(action==="toggle_school_user"&&!dev){const {data:target}=await admin.from("school_memberships").select("role").eq("school_id",schoolId).eq("user_id",recordId).maybeSingle();if(target?.role==="school_owner"||recordId===user.id)return send({error:"A school administrator cannot deactivate the school owner or their own account."},403);}
    await log(schoolId,action,{record_id:recordId,is_active:active});return send({success:true,message:active?"Access activated.":"Access deactivated."});
   }
   return send({error:"Unknown platform action."},400);
