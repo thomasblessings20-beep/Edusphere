@@ -335,3 +335,26 @@ body{background:#fff!important;color:#15243b}
   .hero .eyebrow,.hero h1,.hero-copy>p,.hero .trust-row{color:#fff!important}
   .hero h1 em{color:#8fc6ff!important}
 }
+
+
+/* December 2026 homepage readability correction */
+.hero{
+  background-image:linear-gradient(90deg,rgba(247,250,255,.72) 0%,rgba(247,250,255,.58) 48%,rgba(247,250,255,.30) 100%),url('./assets/campus-graduation.svg') !important;
+  background-position:center !important;
+  background-size:cover !important;
+}
+.hero-copy{position:relative;z-index:1}
+.hero h1{color:#102f59 !important;text-shadow:none !important}
+.hero h1 em{color:#1768d5 !important}
+.hero-copy>p{color:#334b68 !important;text-shadow:none !important}
+.hero .eyebrow{color:#174b83 !important;text-shadow:none !important}
+.hero .trust-row{color:#334b68 !important}
+.brand,.brand>span:last-child{color:#15375f !important}
+.brand-accent{color:#1768d5 !important}
+.hero-visual{z-index:1}
+@media(max-width:650px){
+ .hero{background-image:linear-gradient(90deg,rgba(247,250,255,.72),rgba(247,250,255,.58)),url('./assets/campus-graduation.svg') !important}
+ .hero h1{font-size:clamp(39px,11vw,49px) !important;line-height:1.13 !important;letter-spacing:-1.8px !important}
+ .hero-copy>p{font-size:14px !important;line-height:1.7 !important}
+ .hero-actions .btn{width:100%;justify-content:center}
+}
