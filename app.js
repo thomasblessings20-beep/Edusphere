@@ -220,7 +220,7 @@ async function renderStudentCBT(schoolId){
  async function beginCBT(examId){
   const panel=document.getElementById("student-exam-active");panel.innerHTML='<div class="exam-card">Opening secure examination…</div>';
   const r=await db.rpc("start_student_exam",{p_exam_id:examId});if(r.error){panel.innerHTML='<div class="exam-empty">'+escapeHtml(r.error.message)+'</div>';return;}
-  const exam=r.data,questions=exam.questions||[];let remaining=Math.max(0,exam.duration_minutes*60-Math.floor((Date.now()-new Date(exam.started_at).getTime())/1000));let submitted=false;
+  const exam=r.data,questions=exam.questions||[];let remaining=Math.max(0,Math.floor((new Date(exam.ends_at).getTime()-Date.now())/1000));let submitted=false;
   const renderQuestion=(q,i)=>{const saved=exam.answers?.[q.id];let control="";
    if(q.question_type==="single_choice")control=(q.options||[]).map((o,j)=>'<label class="cbt-option"><input type="radio" name="q_'+q.id+'" value="'+escapeHtml(optionAnswerValue(o))+'" '+(saved===optionAnswerValue(o)?'checked':'')+'><span>'+escapeHtml(o)+'</span></label>').join("");
    else if(q.question_type==="multiple_choice")control=(q.options||[]).map(o=>'<label class="cbt-option"><input type="checkbox" name="q_'+q.id+'" value="'+escapeHtml(optionAnswerValue(o))+'" '+((Array.isArray(saved)?saved:[]).includes(optionAnswerValue(o))?'checked':'')+'><span>'+escapeHtml(o)+'</span></label>').join("");
