@@ -58,14 +58,18 @@ function showForm(mode){
    const data=Object.fromEntries(new FormData(form));
    if(developerRegister){
     const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName}}});
-    if(error)throw error;
-    if(auth.session){
+    if(error&&/already registered|already been registered|user exists/i.test(error.message||"")){
+     const otp=await db.auth.signInWithOtp({email:data.email,options:{shouldCreateUser:false}});
+     if(otp.error)throw otp.error;
+     showDeveloperVerification(data.email,data.fullName,data.password,"email");
+    }else if(error)throw error;
+    else if(auth.session){
      const claim=await db.functions.invoke("claim-first-developer",{body:{action:"claim",full_name:data.fullName}});
      if(claim.error)throw new Error(claim.error.message||"Could not activate Super Admin access.");
      notify("Super Admin registration completed.");
      await loadWorkspace();
     }else{
-     showDeveloperVerification(data.email,data.fullName);
+     showDeveloperVerification(data.email,data.fullName,data.password,"signup");
     }
    }else if(register){
     const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level,address:data.address,city:data.city,state:data.state,country:data.country,registration_number:data.registration_number,school_type:data.school_type,website:data.website}}});
@@ -89,14 +93,15 @@ function showForm(mode){
   }
  });
 }
-async function showDeveloperVerification(email,fullName){
+async function showDeveloperVerification(email,fullName,password,otpType){
  content.innerHTML='<h2>Verify your email with code</h2><p class="sub">We sent a verification code to <b>'+escapeHtml(email)+'</b>. Enter the code from your email below to finish setting up your EduSphere Super Admin account.</p><form id="developer-verify-form"><label class="field"><span>Email verification code</span><input name="token" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="8" placeholder="Enter the code from your email"></label><button class="btn btn-primary" type="submit">Verify email and activate account →</button></form><p class="switch-text">Check your inbox and spam folder. The code is sent by Supabase Auth.</p>';
  const form=document.getElementById("developer-verify-form");
  form.onsubmit=async e=>{
   e.preventDefault();const btn=form.querySelector("button"),token=new FormData(form).get("token").trim();btn.disabled=true;btn.textContent="Verifying email…";
   try{
-   const verified=await db.auth.verifyOtp({email,token,type:"signup"});
+   const verified=await db.auth.verifyOtp({email,token,type:otpType});
    if(verified.error)throw verified.error;
+   if(otpType==="email"){const changed=await db.auth.updateUser({password});if(changed.error)throw changed.error;}
    const claim=await db.functions.invoke("claim-first-developer",{body:{action:"claim",full_name:fullName}});
    if(claim.error)throw new Error(claim.error.message||"Email verified, but Super Admin activation failed. Please contact support.");
    notify("Email verified. Super Admin account activated.");
