@@ -8,7 +8,7 @@ function notify(message){toast.textContent=message;toast.classList.add("show");s
 function closeModal(){modal.hidden=true}
 function showForm(mode){
  modal.hidden=false;
- const register=mode==="register",developer=mode==="developer";
+ const register=mode==="register",developer=mode==="developer",developerRegister=mode==="developer-register";
  content.innerHTML=register?`<h2 id="modal-title">Register your school</h2><p class="sub">Create your secure school owner account. Your school will be submitted for platform approval.</p><form id="school-form">
  <label class="field"><span>School name</span><input name="school" required maxlength="120" placeholder="e.g. Bright Future Academy"></label>
  <label class="field"><span>Your full name</span><input name="fullName" required maxlength="100" placeholder="School proprietor / administrator"></label>
@@ -25,27 +25,58 @@ function showForm(mode){
  <label class="field"><span>Create password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
  <button class="btn btn-primary" type="submit">Create school account →</button></form>
  <p class="switch-text">Already registered? <button class="text-button" data-action="login">Sign in</button></p>`:
- `<h2 id="modal-title">${developer?"Developer sign in":"Welcome back"}</h2><p class="sub">${developer?"Sign in with the developer account authorised by EduSphere.":"Sign in to your EduSphere workspace."}</p><form id="login-form">
- <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="Your registered email"></label>
+ developerRegister?`<h2 id="modal-title">First Super Admin registration</h2><p class="sub">This one-time setup is reserved for the authorised EduSphere platform owner. Use the email below and create your own private password.</p><form id="developer-register-form">
+ <label class="field"><span>Full name</span><input name="fullName" required maxlength="100" autocomplete="name" placeholder="Your full name"></label>
+ <label class="field"><span>Authorised email address</span><input name="email" type="email" value="reeceaondowase@gmail.com" readonly></label>
+ <label class="field"><span>Create password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
+ <button class="btn btn-primary" type="submit">Create Super Admin account →</button></form>
+ <p class="exam-hint">Your Super Admin access is only activated after you verify this email address. Never share your password.</p>
+ <p class="switch-text">Already registered? <button class="text-button" data-action="developer">Sign in</button></p>`:
+ `<h2 id="modal-title">${developer?"Developer sign in":"Welcome back"}</h2><p class="sub">${developer?"Sign in with the authorised EduSphere Super Admin account.":"Sign in to your EduSphere workspace."}</p><form id="login-form">
+ <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="Your registered email" ${developer?'value="reeceaondowase@gmail.com"':''}></label>
  <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
  <button class="btn btn-primary" type="submit">Sign in securely →</button></form>
- <p class="switch-text">New school? <button class="text-button" data-action="register">Register your school</button></p>`;
+ ${developer?'<p class="switch-text">First time here? <button class="text-button" data-action="developer-register">Register as Super Admin</button></p>':'<p class="switch-text">New school? <button class="text-button" data-action="register">Register your school</button></p>'}`;
  content.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>showForm(b.dataset.action)));
  const form=content.querySelector("form");
  form.addEventListener("submit",async e=>{
-  e.preventDefault();const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent=register?"Creating secure account…":"Signing in…";
+  e.preventDefault();
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  button.textContent=developerRegister?"Creating Super Admin account…":register?"Creating secure account…":"Signing in…";
   try{
    const data=Object.fromEntries(new FormData(form));
-   if(register){
+   if(developerRegister){
+    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{emailRedirectTo:"https://thomasblessings20-beep.github.io/Edusphere/",data:{full_name:data.fullName}}});
+    if(error)throw error;
+    if(auth.session){
+     const claim=await db.functions.invoke("claim-first-developer");
+     if(claim.error)throw new Error(claim.error.message||"Could not activate Super Admin access.");
+     notify("Super Admin registration successful.");
+     await loadWorkspace();
+    }else{
+     content.innerHTML='<h2>Verify your email</h2><p class="sub">A confirmation link has been sent to reeceaondowase@gmail.com. Open that email, confirm your address, then return to EduSphere and choose Developer sign in. Your Super Admin role will be activated after verification.</p><button class="btn btn-primary" data-action="developer">Continue to Developer sign in</button>';
+    }
+   }else if(register){
     const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level,address:data.address,city:data.city,state:data.state,country:data.country,registration_number:data.registration_number,school_type:data.school_type,website:data.website}}});
     if(error)throw error;
     if(auth.session){await provisionSchool();await loadWorkspace();}
     else{content.innerHTML='<h2>Check your email</h2><p class="sub">EduSphere has created your account request. Open the confirmation link sent to your email, then return here and sign in to finish setting up your school.</p><button class="btn btn-primary" data-action="login">Continue to sign in</button>';content.querySelector('[data-action="login"]').onclick=()=>showForm("login");}
    }else{
     const {data:auth,error}=await db.auth.signInWithPassword({email:data.email,password:data.password});if(error)throw error;
-    await provisionSchool();await loadWorkspace();
+    if(developer){
+     const claim=await db.functions.invoke("claim-first-developer");
+     if(claim.error)throw new Error(claim.error.message||"This account is not authorised as the EduSphere Super Admin.");
+    }else{
+     await provisionSchool();
+    }
+    await loadWorkspace();
    }
-  }catch(err){notify(err.message||"Something went wrong. Please try again.");button.disabled=false;button.textContent=register?"Create school account →":"Sign in securely →";}
+  }catch(err){
+   notify(err.message||"Something went wrong. Please try again.");
+   button.disabled=false;
+   button.textContent=developerRegister?"Create Super Admin account →":register?"Create school account →":"Sign in securely →";
+  }
  });
 }
 async function provisionSchool(){
