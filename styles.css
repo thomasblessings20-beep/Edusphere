@@ -87,3 +87,17 @@ button:disabled{opacity:.65;cursor:wait}
 .exam-empty{background:#fff;border:1px solid #e4ebf4;padding:18px;border-radius:13px;color:#526780;line-height:1.6}
 .exam-empty b{color:#1d3e67}
 @media(max-width:720px){.exam-centre{padding:16px}.exam-grid{grid-template-columns:1fr}.exam-card{padding:15px}.exam-tabs span{font-size:10px}.score-form{grid-template-columns:1fr 90px}.score-form .btn{grid-column:1/-1}.exam-heading h2{font-size:23px}}
+
+/* School role sign-in gateway */
+.role-login-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:24px 0}
+.role-login-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;background:#fff;border:1px solid #dfe8f4;border-radius:18px;padding:20px;box-shadow:0 10px 28px #173b650b}
+.role-login-card h3{font:800 16px Manrope,sans-serif;color:#183c69;margin:13px 0 7px}
+.role-login-card p{font-size:12px;color:#71819a;line-height:1.55;min-height:56px;margin:0 0 16px}
+.role-login-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#eaf2ff;font-size:25px}
+.role-login-card .btn{margin-top:auto;width:100%;white-space:normal;line-height:1.35;font-size:11px}
+.role-locked{background:#f8fafc;border-style:dashed;opacity:.78}
+.role-locked .role-login-icon{background:#eef1f5;filter:grayscale(.4)}
+.role-login-card button:disabled{cursor:not-allowed;opacity:.62}
+.role-access-note{font-size:12px;line-height:1.6;color:#6e7e94;background:#edf4ff;border-radius:12px;padding:13px 15px;margin:8px 0 16px}
+@media(max-width:900px){.role-login-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.role-login-grid{grid-template-columns:1fr}.role-login-card{padding:17px}.role-login-card p{min-height:0}}
