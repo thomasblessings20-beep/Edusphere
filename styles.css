@@ -151,3 +151,66 @@ button:disabled{opacity:.65;cursor:wait}
 .school-account-form button,.school-account-form p{grid-column:1/-1}
 .school-account-form .btn{margin:0}
 @media(max-width:650px){.school-account-form{grid-template-columns:1fr}}
+
+/* Clear full-page campus backdrop with direct-on-image dashboard controls */
+body{background:#102f59 url('./assets/campus-graduation.svg') center top/cover fixed no-repeat}
+.hero{background:linear-gradient(90deg,rgba(7,25,49,.58),rgba(9,34,64,.34) 55%,rgba(8,28,53,.22)),url('./assets/campus-graduation.svg') center/cover no-repeat;min-height:650px}
+.hero h1,.hero-copy>p,.trust-row,.hero .eyebrow{color:#fff;text-shadow:0 2px 15px #061a35a8}
+.hero h1 em{color:#9bd0ff}
+.hero .btn-outline{background:rgba(7,29,55,.48);border-color:#d8eaff;color:#fff;backdrop-filter:blur(8px)}
+.hero .dashboard-preview{background:rgba(9,31,58,.62);border:1px solid #ffffff55;color:#fff;backdrop-filter:blur(14px);box-shadow:0 24px 70px #061a3580}
+.hero .preview-head h3,.hero .chart-title,.hero .task-card>b{color:#fff}
+.hero .metric,.hero .chart-card,.hero .task-card{background:rgba(255,255,255,.10);border-color:#ffffff35}
+.hero .metric span,.hero .metric small,.hero .task-card p,.hero .chart-days{color:#e5f1ff}
+.hero .metric strong{color:#fff}
+.hero .floating-note{background:rgba(8,34,63,.82);border-color:#ffffff55;color:#fff;backdrop-filter:blur(12px)}
+.hero .floating-note small{color:#d6e8ff}
+.section,.roles-section{background:transparent}
+.feature-card,.role-list{background:rgba(8,34,64,.70);border:1px solid #ffffff45;color:#fff;backdrop-filter:blur(12px);box-shadow:0 15px 38px #061a3545}
+.feature-card h3,.role-list b{color:#fff}
+.feature-card p,.role-list small{color:#d7e8fa}
+.feature-card>span{color:#a7d0ff}
+.roles-copy h2,.section h2{color:#fff}
+.roles-copy>p,.section-heading>p{color:#e1edfa}
+.workspace,.developer-dashboard{max-width:1200px;margin:24px auto 60px;padding:26px 22px 70px;min-height:70vh;border-radius:26px;background:linear-gradient(135deg,rgba(5,25,49,.60),rgba(8,39,72,.42)),url('./assets/campus-graduation.svg') center/cover fixed no-repeat;box-shadow:0 22px 70px #061a3550}
+.workspace-head h1,.developer-dashboard h1,.developer-heading h2,.tool-heading h2,.exam-heading h2{color:#fff}
+.workspace-head p,.developer-heading p,.tool-heading p,.exam-heading p{color:#e0edfb}
+.workspace .eyebrow,.developer-dashboard .eyebrow{color:#b8dcff}
+.workspace-grid,.role-login-grid,.developer-school-grid{gap:18px}
+.workspace-card,.role-login-card,.developer-school-card,.admin-control-panel{background:rgba(8,34,63,.70);border:1px solid #ffffff50;color:#fff;backdrop-filter:blur(13px);box-shadow:0 15px 38px #061a3550}
+.workspace-card h3,.role-login-card h3,.admin-control-panel h3,.developer-school-card h3{color:#fff}
+.workspace-card p,.role-login-card p,.developer-school-card p{color:#e0edfb}
+.workspace-note,.role-access-note{background:rgba(4,23,46,.58);border:1px solid #ffffff45;color:#e9f3ff;backdrop-filter:blur(10px)}
+.workspace-icon,.role-login-icon{background:rgba(160,204,255,.22);color:#fff}
+.role-locked{background:rgba(9,24,43,.68);opacity:.82}
+.school-tools,.exam-centre,.admin-controls{background:rgba(6,29,55,.48);border:1px solid #ffffff45;backdrop-filter:blur(13px);box-shadow:0 14px 40px #061a3538}
+.tool-form,.tool-list,.exam-card{background:rgba(7,31,59,.68);border:1px solid #ffffff48;color:#fff;backdrop-filter:blur(12px)}
+.tool-form h3,.tool-list h3,.exam-card h3{color:#fff}
+.tool-form label,.exam-card label{color:#e2efff}
+.data-row,.lesson-row,.exam-register-row,.attempt-review,.student-exam-card,.cbt-question{background:rgba(255,255,255,.10);border-color:#ffffff3b;color:#fff}
+.data-row b,.lesson-row b,.student-exam-card b,.cbt-question>p,.attempt-review-head{color:#fff}
+.data-row small,.lesson-row p,.lesson-row small,.exam-register-title small,.exam-register-sub,.exam-hint,.exam-card p,.attempt-review-sub{color:#d6e8fb}
+.exam-tabs span,.exam-chip{background:rgba(129,184,255,.24);color:#d8ebff;border:1px solid #ffffff35}
+.admin-controls{margin-top:22px;padding:23px;border-radius:20px}
+.admin-control-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.admin-control-panel{padding:17px;border-radius:15px;min-width:0}
+.admin-control-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #ffffff2c}
+.admin-control-row b,.admin-control-row small{display:block;color:#fff;font-size:12px}
+.admin-control-row small{font-size:10px;color:#cbdff5;margin-top:4px}
+.mini-toggle{border:1px solid #a9d0ff;background:rgba(87,151,226,.22);color:#fff;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+.developer-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 32px}
+.developer-summary>div{background:rgba(255,255,255,.13);border:1px solid #ffffff50;border-radius:15px;padding:17px;backdrop-filter:blur(12px)}
+.developer-summary b,.developer-summary span{display:block;color:#fff}
+.developer-summary b{font:800 27px Manrope}.developer-summary span{font-size:11px;color:#d7eaff;margin-top:5px}
+.developer-heading{margin:20px 0}
+.developer-heading h2{font:800 25px Manrope;margin:8px 0}
+.developer-school-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.developer-school-card{padding:19px;border-radius:17px;min-width:0}
+.developer-card-head{display:flex;justify-content:space-between;align-items:center}
+.developer-school-meta{display:flex;gap:9px;flex-wrap:wrap;color:#d6e8fb;font-size:10px;margin:14px 0}
+.developer-actions{display:flex;gap:8px;flex-wrap:wrap}
+.developer-actions .btn{font-size:11px}
+.assign-admin-form{display:grid;gap:9px;margin-top:13px}
+.assign-admin-form input{padding:11px;border:1px solid #ffffff60;border-radius:9px;background:rgba(255,255,255,.94);color:#17365d}
+.status-pending{background:#fff1d4;color:#85530b}.status-active{background:#d9f7e8;color:#116b43}.status-suspended{background:#ffe0e0;color:#9d2828}
+@media(max-width:760px){body{background-attachment:scroll}.workspace,.developer-dashboard{margin:12px 10px;padding:20px 13px 45px;background-attachment:scroll}.admin-control-grid,.developer-school-grid{grid-template-columns:1fr}.developer-summary{grid-template-columns:repeat(2,1fr)}.hero{min-height:unset;background-position:center}.hero h1{font-size:43px}.hero .dashboard-preview{transform:none}}
