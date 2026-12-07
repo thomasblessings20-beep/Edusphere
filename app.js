@@ -167,7 +167,7 @@ async function renderExamCentre(schoolId,role){
    if(result.error){msg.textContent=result.error.message;notify(result.error.message);}else{msg.textContent=result.data.message||"Invitation sent.";notify("Account invitation sent to "+d.email+".");form.reset();studentFields.hidden=false;}
   };
  }
- document.getElementById("question-entry").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,d=Object.fromEntries(new FormData(form)),btn=form.querySelector("button");btn.disabled=true;try{
+ document.getElementById("question-entry").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,d=Object.fromEntries(new FormData(form)),btn=form.querySelector("button");if(d.type!=="essay"&&!d.answer.trim()){notify("Enter the correct answer for an objective question.");return;}btn.disabled=true;try{
   let b=await db.from("question_banks").select("id").eq("school_id",schoolId).eq("title",d.bank.trim()).maybeSingle();if(b.error)throw b.error;
   if(!b.data){b=await db.from("question_banks").insert({school_id:schoolId,title:d.bank.trim(),subject_id:d.subject,created_by:(await db.auth.getUser()).data.user?.id}).select("id").single();if(b.error)throw b.error;}
   const q=await db.from("questions").insert({school_id:schoolId,bank_id:b.data.id,question_text:d.question.trim(),question_type:d.type,options:d.options.split("\n").map(x=>x.trim()).filter(Boolean),marks:Number(d.marks)}).select("id").single();if(q.error)throw q.error;
