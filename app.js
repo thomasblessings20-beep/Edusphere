@@ -204,7 +204,7 @@ async function renderExamCentre(schoolId,role){
  await Promise.all([refreshRegister(),loadGradeScales()]);
 }
 
-function optionAnswerValue(option){const match=String(option).match(/^([A-Za-z0-9]+)[.)]\\s*/);return match?match[1]:String(option).trim();}
+function optionAnswerValue(option){const match=String(option).match(/^([A-Za-z0-9]+)[.)]\s*/);return match?match[1]:String(option).trim();}
 async function renderStudentCBT(schoolId){
  const root=document.getElementById("exam-centre-content");if(!root)return;
  const {data:{user}}=await db.auth.getUser();
