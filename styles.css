@@ -21,3 +21,29 @@
 #school-form button[type=submit],#login-form button[type=submit]{width:100%;margin-top:10px}
 button:disabled{opacity:.65;cursor:wait}
 @media(max-width:600px){.workspace{padding:25px 14px 50px}.workspace-head{align-items:flex-start}.workspace-head .btn{width:100%}.workspace-grid{grid-template-columns:1fr}}
+
+
+/* EduSphere school administration tools */
+.school-tools{background:#f6f9fd;border:1px solid #e4ebf4;border-radius:22px;padding:24px;margin-top:22px}
+.tool-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:20px}
+.tool-heading h2{font:800 26px Manrope,sans-serif;color:#19395f;margin:8px 0}
+.tool-heading p{color:#697991;margin:0;line-height:1.6}
+.tool-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.tool-form,.tool-list{background:#fff;border:1px solid #e5ebf3;border-radius:16px;padding:20px;min-width:0}
+.tool-form h3,.tool-list h3{font:800 17px Manrope,sans-serif;color:#19395f;margin:0 0 16px}
+.tool-form label{display:block;font-size:12px;font-weight:700;color:#455a77;margin:12px 0}
+.tool-form input:not([type=checkbox]),.tool-form select,.tool-form textarea{display:block;width:100%;margin-top:7px;padding:12px 13px;border:1px solid #dbe4ef;border-radius:9px;background:#fff;color:#17365d;font:14px 'DM Sans',sans-serif}
+.tool-form textarea{resize:vertical;line-height:1.55}
+.tool-form input:focus,.tool-form select:focus,.tool-form textarea:focus{outline:2px solid #a9c9ff;border-color:#5d96ed}
+.tool-form .btn{margin-top:8px}
+.check-label{display:flex!important;align-items:center;gap:9px}
+.check-label input{width:17px;height:17px}
+.data-list{display:grid;gap:8px;margin-bottom:22px}
+.data-row,.lesson-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 13px;border:1px solid #edf1f6;border-radius:11px}
+.data-row b,.lesson-row b{display:block;color:#29415f;font-size:13px}
+.data-row small,.lesson-row p,.lesson-row small{display:block;color:#77869b;font-size:11px;margin-top:4px;line-height:1.5}
+.lesson-list{margin-top:16px}
+.lesson-row{align-items:flex-start;margin:8px 0}
+.lesson-row .status-tag{flex-shrink:0}
+.empty-state{padding:13px;color:#8794a7;font-size:13px;background:#f8fafc;border-radius:10px}
+@media(max-width:720px){.school-tools{padding:15px}.tool-columns{grid-template-columns:1fr}.tool-heading h2{font-size:22px}.tool-form,.tool-list{padding:16px}}
