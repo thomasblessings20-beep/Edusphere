@@ -221,3 +221,12 @@ body{background:#102f59 url('./assets/campus-graduation.svg') center top/cover f
 footer{background:rgba(5,25,49,.84);color:#d9e9fb;border-top:1px solid #ffffff35}.footer-brand{color:#fff}
 .modal{background:rgba(6,29,55,.96);border:1px solid #ffffff50;color:#fff;backdrop-filter:blur(18px)}.modal h2,.modal-brand{color:#fff}.modal .sub,.modal .switch-text{color:#d5e8fb}.modal-close{background:rgba(255,255,255,.16);color:#fff}
 @media(max-width:650px){.topbar{background:rgba(5,25,49,.94)}.top-actions [data-action="developer"]{display:inline-flex;padding:8px 9px;font-size:10px}.top-actions .btn-quiet:not([data-action="developer"]){display:none}}
+
+.developer-school-form{margin:20px 0 24px;padding:20px;border:1px solid #ffffff50;border-radius:18px;background:rgba(5,28,54,.74);backdrop-filter:blur(14px)}
+.developer-school-form h3{font:800 17px Manrope;color:#fff;margin:0 0 15px}
+.developer-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.developer-form-grid input,.developer-form-grid select{min-width:0;width:100%;padding:12px;border:1px solid #ffffff65;border-radius:9px;background:rgba(255,255,255,.96);color:#17365d;font:13px 'DM Sans',sans-serif}
+.developer-school-form>.btn{margin-top:13px}
+.developer-school-form .exam-hint{color:#d5e8fb;margin-top:10px}
+.admin-control-panel .empty-state{color:#d7e8fa}
+@media(max-width:650px){.developer-form-grid{grid-template-columns:1fr}.developer-school-form{padding:14px}}
