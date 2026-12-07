@@ -94,8 +94,15 @@ function showForm(mode){
  });
 }
 async function showDeveloperVerification(email,fullName,password,otpType){
- content.innerHTML='<h2>Verify your email with code</h2><p class="sub">We sent a verification code to <b>'+escapeHtml(email)+'</b>. Enter the code from your email below to finish setting up your EduSphere Super Admin account.</p><form id="developer-verify-form"><label class="field"><span>Email verification code</span><input name="token" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="8" placeholder="Enter the code from your email"></label><button class="btn btn-primary" type="submit">Verify email and activate account →</button></form><p class="switch-text">Check your inbox and spam folder. The code is sent by Supabase Auth.</p>';
+ content.innerHTML='<h2>Verify your email with code</h2><p class="sub">We sent a verification code to <b>'+escapeHtml(email)+'</b>. Enter the code from your email below to finish setting up your EduSphere Super Admin account.</p><form id="developer-verify-form"><label class="field"><span>Email verification code</span><input name="token" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="8" placeholder="Enter the code from your email"></label><button class="btn btn-primary" type="submit">Verify email and activate account →</button></form><button class="btn btn-quiet" id="developer-resend-code" type="button">Resend verification code</button><p class="switch-text" id="developer-resend-status">If the email has not arrived, check spam or promotions. You can request another code after the cooldown.</p>';
  const form=document.getElementById("developer-verify-form");
+ const resend=document.getElementById("developer-resend-code");
+ const resendStatus=document.getElementById("developer-resend-status");
+ let resendTimer=null;
+ const startResendCooldown=()=>{resend.disabled=true;let left=60;resend.textContent='Resend code in '+left+'s';resendTimer=setInterval(()=>{left--;if(left<=0){clearInterval(resendTimer);resend.disabled=false;resend.textContent='Resend verification code';}else resend.textContent='Resend code in '+left+'s';},1000);};
+ startResendCooldown();
+ resend.onclick=async()=>{resend.disabled=true;resend.textContent='Sending code…';resendStatus.textContent='Requesting a new verification code…';try{const result=otpType==='signup'?await db.auth.resend({type:'signup',email}):await db.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(result.error)throw result.error;resendStatus.textContent='A new code has been requested. Check your inbox, spam and promotions folders.';startResendCooldown();}catch(err){const message=err.message||'Could not resend the code.';resendStatus.textContent=message.toLowerCase().includes('rate limit')?'Email sending limit reached. Wait before requesting again; the resend button will not bypass the provider limit.':message;resend.disabled=false;resend.textContent='Resend verification code';}};
+
  form.onsubmit=async e=>{
   e.preventDefault();const btn=form.querySelector("button"),token=new FormData(form).get("token").trim();btn.disabled=true;btn.textContent="Verifying email…";
   try{
