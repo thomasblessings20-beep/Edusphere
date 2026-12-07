@@ -89,3 +89,19 @@ modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
 document.querySelector(".menu-toggle")?.addEventListener("click",()=>{const nav=document.querySelector(".topbar nav");nav.style.display=nav.style.display==="flex"?"":"flex";nav.style.cssText=nav.style.display==="flex"?"display:flex;position:absolute;top:68px;left:0;right:0;padding:20px;background:white;flex-direction:column;box-shadow:0 12px 20px #142d4e18":""});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){try{await provisionSchool();await loadWorkspace()}catch(e){notify(e.message)}}})();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+
+
+// EduSphere install experience (Android/desktop install prompt; iPhone instructions).
+let deferredInstallPrompt=null;
+const installButton=document.getElementById("install-app");
+function isInstalled(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true}
+function refreshInstallButton(){if(!installButton)return;installButton.hidden=isInstalled();installButton.textContent=deferredInstallPrompt?"＋ Install app":"＋ Add to home screen"}
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;refreshInstallButton()});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;refreshInstallButton();notify("EduSphere has been installed on your device.")});
+installButton?.addEventListener("click",async()=>{
+ if(isInstalled()){notify("EduSphere is already installed.");return}
+ if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;refreshInstallButton();if(choice?.outcome==="accepted")notify("EduSphere installation started.");return}
+ notify("To install: open your browser menu (⋮), then choose Install app or Add to Home screen.");
+});
+refreshInstallButton();
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("./service-worker.js");registration.update()}catch(error){console.warn("EduSphere offline support could not start",error)}});
