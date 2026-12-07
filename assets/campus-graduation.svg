@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8dc8ff"/><stop offset=".58" stop-color="#e7f4ff"/><stop offset="1" stop-color="#f9fcff"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#dce8f3"/></linearGradient>
+ <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#3190ed"/><stop offset="1" stop-color="#123b70"/></linearGradient>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#7cc66a"/><stop offset="1" stop-color="#2e8754"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1310" cy="135" r="75" fill="#fff7c7" opacity=".8"/>
+<g fill="#fff" opacity=".68"><ellipse cx="250" cy="155" rx="150" ry="34"/><ellipse cx="330" cy="140" rx="80" ry="48"/><ellipse cx="1120" cy="220" rx="170" ry="30"/></g>
+<path d="M0 550 Q250 450 500 540 T1000 530 T1600 500 V900 H0Z" fill="#b8d9ef" opacity=".45"/>
+<ellipse cx="810" cy="750" rx="680" ry="100" fill="#224d78" opacity=".15" filter="url(#soft)"/>
+<!-- school wings -->
+<g stroke="#a9bed0" stroke-width="7" stroke-linejoin="round">
+ <path d="M90 390 L360 255 L650 390 V690 H90Z" fill="url(#wall)"/>
+ <path d="M950 390 L1230 255 L1510 390 V690 H950Z" fill="url(#wall)"/>
+ <path d="M70 390 L360 235 L670 390" fill="none" stroke="#1765ae" stroke-width="24"/>
+ <path d="M930 390 L1230 235 L1530 390" fill="none" stroke="#1765ae" stroke-width="24"/>
+</g>
+<!-- central building -->
+<path d="M480 690 V300 L800 115 L1120 300 V690Z" fill="url(#wall)" stroke="#9bb4ca" stroke-width="8"/>
+<path d="M445 310 L800 90 L1155 310" fill="none" stroke="#155da5" stroke-width="28" stroke-linejoin="round"/>
+<path d="M545 295 H1055 V350 H545Z" fill="#2b7cc6"/>
+<path d="M585 360 H1015 V690 H585Z" fill="#eaf3f9" stroke="#b4c8d9" stroke-width="6"/>
+<g fill="#1b548a" opacity=".95">
+ <rect x="630" y="390" width="110" height="145" rx="5"/><rect x="860" y="390" width="110" height="145" rx="5"/>
+ <rect x="630" y="555" width="110" height="120" rx="5"/><rect x="860" y="555" width="110" height="120" rx="5"/>
+ <rect x="765" y="380" width="70" height="310" rx="5" fill="#c5d9e8"/>
+</g>
+<g stroke="#fff" stroke-width="7" opacity=".8"><path d="M685 390v145m-55-72h110M915 390v145m-55-72h110M685 555v120m-55-60h110M915 555v120m-55-60h110"/></g>
+<rect x="685" y="250" width="230" height="65" rx="15" fill="#fff" stroke="#c5d7e5" stroke-width="4"/>
+<text x="800" y="292" font-family="Arial,sans-serif" font-size="35" font-weight="bold" text-anchor="middle" fill="#14599c">EDUSPHERE</text>
+<!-- side windows -->
+<g fill="#21649c" stroke="#fff" stroke-width="8">
+ <rect x="145" y="430" width="110" height="120" rx="4"/><rect x="300" y="430" width="110" height="120" rx="4"/><rect x="485" y="430" width="75" height="120" rx="4"/>
+ <rect x="1040" y="430" width="75" height="120" rx="4"/><rect x="1190" y="430" width="110" height="120" rx="4"/><rect x="1350" y="430" width="110" height="120" rx="4"/>
+</g>
+<g stroke="#fff" stroke-width="5"><path d="M200 430v120m-55-60h110M355 430v120m-55-60h110M1090 430v120m-50-60h100M1245 430v120m-55-60h110M1405 430v120m-55-60h110"/></g>
+<!-- green campus -->
+<path d="M0 700 Q300 640 600 710 T1200 690 T1600 700 V900 H0Z" fill="url(#grass)"/>
+<g fill="#287a4a"><circle cx="100" cy="620" r="78"/><circle cx="1450" cy="620" r="90"/><circle cx="1300" cy="670" r="60"/><circle cx="300" cy="670" r="52"/></g>
+<g fill="#65b66b"><circle cx="80" cy="580" r="52"/><circle cx="145" cy="590" r="45"/><circle cx="1470" cy="565" r="55"/><circle cx="1400" cy="590" r="48"/></g>
+<path d="M0 800 Q800 730 1600 800" fill="none" stroke="#d8e5ed" stroke-width="40" opacity=".8"/>
+<path d="M0 810 Q800 740 1600 810" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="35 28"/>
+<!-- graduation cap motif and scroll -->
+<g transform="translate(1190 110)">
+ <path d="M0 60 L145 0 L290 60 L145 120Z" fill="#123b70" stroke="#fff" stroke-width="5"/>
+ <path d="M65 91 V145 Q145 185 225 145 V91" fill="#f4bd3f" stroke="#fff" stroke-width="4"/>
+ <path d="M285 60 V130" stroke="#f4bd3f" stroke-width="8"/><circle cx="285" cy="138" r="12" fill="#f4bd3f"/>
+</g>
+<g transform="translate(95 740) rotate(-8)">
+ <rect x="0" y="0" width="135" height="82" rx="10" fill="#fff7dc" stroke="#d5a83e" stroke-width="6"/>
+ <path d="M18 20 H112 M18 36 H100 M18 52 H88" stroke="#d6a43b" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="115" cy="65" r="15" fill="#2468ad"/>
+</g>
+<!-- subtle graduation silhouettes -->
+<g fill="#153f71" opacity=".9">
+ <path d="M1370 735 q28-44 56 0 v55 h-56z"/><circle cx="1398" cy="704" r="25"/>
+ <path d="M1328 690 l70-35 70 35-70 32z"/><path d="M1398 720v28" stroke="#f3c54d" stroke-width="5"/>
+ <path d="M1480 755 q25-40 50 0 v40h-50z"/><circle cx="1505" cy="730" r="22"/>
+</g>
+</svg>
