@@ -36,8 +36,18 @@ function showForm(mode){
  <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="Your registered email" ${developer?'value="reeceaondowase@gmail.com"':''}></label>
  <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
  <button class="btn btn-primary" type="submit">Sign in securely →</button></form>
- ${developer?'<p class="switch-text">First time here? <button class="text-button" data-action="developer-register">Register as Super Admin</button></p>':'<p class="switch-text">New school? <button class="text-button" data-action="register">Register your school</button></p>'}`;
+ ${developer?'':'<p class="switch-text">New school? <button class="text-button" data-action="register">Register your school</button></p>'}`;
  content.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>showForm(b.dataset.action)));
+ if(developer){
+  db.functions.invoke("claim-first-developer",{method:"GET"}).then(({data,error})=>{
+   if(!error&&data?.registration_open){
+    const p=document.createElement("p");p.className="switch-text";
+    p.innerHTML='First-time setup? <button class="text-button" type="button">Register as Super Admin</button>';
+    p.querySelector("button").addEventListener("click",()=>showForm("developer-register"));
+    content.appendChild(p);
+   }
+  }).catch(()=>{});
+ }
  const form=content.querySelector("form");
  form.addEventListener("submit",async e=>{
   e.preventDefault();
