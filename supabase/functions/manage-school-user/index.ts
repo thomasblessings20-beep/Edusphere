@@ -35,6 +35,7 @@ Deno.serve(async (req: Request) => {
     }
     const normalizedEmail = String(email).trim().toLowerCase();
     const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(normalizedEmail, {
+      redirectTo: "https://thomasblessings20-beep.github.io/Edusphere/",
       data: { full_name: String(full_name).trim(), school_id, invited_role: role }
     });
     if (inviteError || !invited.user) return send({ error: inviteError?.message || "Could not send the account invitation." }, 400);
@@ -48,7 +49,7 @@ Deno.serve(async (req: Request) => {
     }, { onConflict: "school_id,user_id" });
     if (memberError) return send({ error: "Account invited, but school role setup failed: " + memberError.message }, 500);
     if (role === "student") {
-      const { error: studentError } = await admin.from("student_records").upsert({
+      const { error: studentError } = await admin.from("student_records").insert({
         school_id, user_id: newUser.id, class_id, admission_number: String(admission_number).trim()
       }, { onConflict: "school_id,admission_number" });
       if (studentError) return send({ error: "Account invited, but student record setup failed: " + studentError.message }, 500);
