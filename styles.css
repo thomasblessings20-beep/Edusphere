@@ -101,3 +101,46 @@ button:disabled{opacity:.65;cursor:wait}
 .role-access-note{font-size:12px;line-height:1.6;color:#6e7e94;background:#edf4ff;border-radius:12px;padding:13px 15px;margin:8px 0 16px}
 @media(max-width:900px){.role-login-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.role-login-grid{grid-template-columns:1fr}.role-login-card{padding:17px}.role-login-card p{min-height:0}}
+
+/* Student CBT workspace and result compilation */
+.exam-student-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.exam-student-top h3{font:800 22px Manrope;color:#1c3e68;margin:7px 0}
+.exam-student-top p{font-size:12px;color:#71819a}
+.student-exam-list{display:grid;gap:12px}
+.student-exam-card{background:#fff;border:1px solid #e2eaf5;border-radius:15px;padding:17px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.student-exam-card b{display:block;color:#1b3b63;font-size:14px}
+.student-exam-card small{display:block;color:#71829a;font-size:11px;line-height:1.6;margin-top:5px}
+.student-exam-card .btn{margin:0}
+.student-score{width:100%;color:#17633f;font-weight:800;font-size:13px;margin:0}
+.exam-hint{font-size:11px;color:#75849a;margin:0}
+.cbt-shell{background:#f5f8fd;border:1px solid #dce7f4;border-radius:18px;padding:18px;margin-bottom:18px}
+.cbt-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.cbt-head h3{font:800 21px Manrope;color:#1b3b63;margin:6px 0}
+.cbt-head p{font-size:12px;color:#6d7f98;line-height:1.6}
+.cbt-timer{position:sticky;top:12px;background:#173e70;color:#fff;padding:12px 15px;border-radius:12px;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cbt-progress{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#71829a;font-size:11px;border-top:1px solid #e0e8f2;padding:12px 0}
+.cbt-question{background:#fff;border:1px solid #e2eaf5;border-radius:13px;padding:17px;margin:12px 0}
+.cbt-q-meta{display:flex;justify-content:space-between;color:#2862a7;font-size:11px;font-weight:800}
+.cbt-question>p{font-size:14px;color:#1e3859;line-height:1.65;font-weight:700}
+.cbt-controls{display:grid;gap:8px}
+.cbt-option{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid #e5ebf3;border-radius:9px;font-size:13px;color:#405873}
+.cbt-option input{margin-top:2px;accent-color:#2768b4}
+.cbt-controls textarea,.cbt-controls>input{width:100%;border:1px solid #dce5f0;border-radius:9px;padding:12px;font:13px 'DM Sans',sans-serif}
+.cbt-submit{width:100%;margin-top:12px;padding:14px}
+.attempt-review{background:#fff;border:1px solid #e7edf5;border-radius:11px;padding:12px;margin-top:10px}
+.attempt-review-head{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#1c3d66}
+.attempt-review-sub{font-size:11px;color:#71829a;margin:6px 0 12px}
+.theory-mark-form{border-top:1px solid #e8eef5;padding:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.theory-question{grid-column:1/-1}
+.theory-question b{display:block;color:#354f70;font-size:12px}
+.theory-question small{display:block;color:#78879b;font-size:11px;margin-top:5px;white-space:pre-wrap}
+.theory-mark-form label{font-size:11px;color:#657790}
+.theory-mark-form input{width:100%;padding:9px;border:1px solid #dce5f0;border-radius:8px;margin-top:5px}
+.theory-mark-form button{grid-column:1/-1}
+.grade-scale-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;margin:15px 0}
+.grade-scale-form input{min-width:0;padding:10px;border:1px solid #dce5f0;border-radius:8px;font-size:12px}
+.grade-scale-form .btn{margin:0;white-space:nowrap}
+.grade-scale-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border-top:1px solid #e9eef5;font-size:12px;color:#526780}
+.grade-scale-row b{color:#1c4d85}.grade-scale-row small{color:#74839a}
+.export-results{display:inline-block;margin:8px 0;color:#245d9e;font-size:12px}
+@media(max-width:700px){.cbt-shell{padding:12px}.cbt-head{flex-direction:column}.cbt-timer{position:static}.theory-mark-form{grid-template-columns:1fr}.theory-question,.theory-mark-form button{grid-column:1}.grade-scale-form{grid-template-columns:1fr 1fr}.grade-scale-form .btn{grid-column:1/-1}}
