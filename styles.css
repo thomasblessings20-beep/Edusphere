@@ -358,3 +358,37 @@ body{background:#fff!important;color:#15243b}
  .hero-copy>p{font-size:14px !important;line-height:1.7 !important}
  .hero-actions .btn{width:100%;justify-content:center}
 }
+
+
+/* EduSphere student + nursery dashboard showcase */
+.edusphere-hero{display:grid!important;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;align-items:center!important;gap:30px!important;padding-top:48px!important;padding-bottom:38px!important}
+.edusphere-hero .hero-copy{max-width:560px}
+.edusphere-hero .hero-copy h1{color:#0b2c63!important;text-shadow:none!important}
+.edusphere-hero .hero-copy>p{color:#334b68!important;text-shadow:none!important}
+.student-showcase{min-width:0;background:#eaf3ff;border:1px solid #d8e7ff;border-radius:28px;padding:12px;box-shadow:0 22px 55px rgba(13,56,116,.16);overflow:hidden}
+.student-showcase>img{display:block;width:100%;height:auto;aspect-ratio:320/172;object-fit:cover;border-radius:20px}
+.student-labels{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 4px 2px}
+.student-labels span{background:#fff;border:1px solid #dce9fb;border-radius:14px;padding:11px 13px;min-width:0}
+.student-labels span:first-child{border-left:4px solid #1768d5}
+.student-labels span:last-child{border-left:4px solid #12a66a}
+.student-labels b,.student-labels small{display:block;color:#12345f}
+.student-labels small{font-size:12px;margin-top:3px;color:#60738c}
+.learning-environments{padding:34px clamp(18px,4vw,58px) 54px;background:linear-gradient(180deg,#f5f9ff,#eaf2ff)}
+.environment-heading{text-align:center;max-width:720px;margin:0 auto 24px}
+.environment-heading h2{font-size:clamp(28px,4vw,40px);color:#102f59;margin:8px 0}
+.environment-heading p{color:#586e89;margin:0}
+.environment-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1280px;margin:0 auto}
+.environment-card{display:flex;align-items:flex-start;gap:13px;padding:20px;border-radius:20px;background:#fff;border:1px solid #dce8f8;box-shadow:0 8px 24px rgba(21,61,112,.07);min-width:0}
+.environment-icon{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;background:#eaf2ff;font-size:24px}
+.environment-card h3{font-size:17px;color:#15375f;margin:1px 0 6px}
+.environment-card p{font-size:13px;color:#5b6f87;line-height:1.5;margin:0 0 12px}
+.environment-card>div{flex:1;min-width:0}
+.environment-card .btn{white-space:nowrap;padding:9px 12px;font-size:12px;align-self:center}
+.environment-card.nursery .environment-icon{background:#fff1e7}
+.environment-card.primary .environment-icon{background:#e9f7ef}
+.environment-card.secondary .environment-icon{background:#eaf1ff}
+.environment-card.teachers .environment-icon{background:#f3eaff}
+.environment-card.admin .environment-icon{background:#fff4dc}
+.environment-card.parents .environment-icon{background:#e5f8f8}
+@media(max-width:900px){.edusphere-hero{grid-template-columns:1fr!important;gap:22px!important}.edusphere-hero .hero-copy{max-width:none}.student-showcase{max-width:760px;width:100%;margin:0 auto}.environment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.edusphere-hero{padding:28px 18px!important}.student-labels{grid-template-columns:1fr 1fr}.student-labels span{padding:9px}.student-labels b{font-size:13px}.student-labels small{font-size:11px}.environment-grid{grid-template-columns:1fr}.environment-card{padding:16px}.environment-card .btn{font-size:11px;padding:8px 10px}.learning-environments{padding:28px 16px 40px}}
