@@ -53,3 +53,37 @@ button:disabled{opacity:.65;cursor:wait}
 
 /* Keep the school-campus and graduation scene visible on small screens too. */
 @media(max-width:650px){.hero{background-position:center;background-size:cover}.hero-visual{background:rgba(255,255,255,.28);border-radius:18px}}
+
+/* Examination authoring and results compilation */
+.exam-centre{margin-top:30px;padding:26px;background:linear-gradient(145deg,#f2f7ff,#fbfdff);border:1px solid #dce8f8;border-radius:22px;box-shadow:0 14px 38px #1a47730b}
+.exam-heading,.exam-results-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.exam-heading h2{font:800 clamp(23px,3vw,30px) Manrope;color:#16365f;margin:8px 0}
+.exam-heading p,.exam-results-head p{color:#6c7d94;font-size:13px;line-height:1.6;margin:0}
+.exam-chip{background:#e5efff;color:#2465bb;padding:8px 12px;border-radius:30px;font-size:11px;font-weight:800}
+.exam-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 14px}
+.exam-tabs span{background:#eaf2ff;color:#275eaa;padding:9px 13px;border-radius:9px;font-size:11px;font-weight:800}
+.exam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.exam-card{background:#fff;border:1px solid #e2eaf5;border-radius:16px;padding:20px;min-width:0}
+.exam-card h3{font:800 17px Manrope;color:#1c3e68;margin:0 0 15px}
+.exam-card label{display:block;margin:12px 0;color:#435b79;font-size:12px;font-weight:700}
+.exam-card input,.exam-card select,.exam-card textarea{display:block;width:100%;margin-top:7px;padding:11px 12px;border:1px solid #dbe5f1;border-radius:9px;background:#fff;color:#17365d;font:13px 'DM Sans',sans-serif}
+.exam-card textarea{resize:vertical;line-height:1.5}
+.exam-card input:focus,.exam-card select:focus,.exam-card textarea:focus{outline:2px solid #b7d2ff;border-color:#5c94e8}
+.exam-card .btn{margin-top:8px}
+.exam-results{margin-top:17px}
+.exam-register{display:grid;gap:13px;margin-top:18px}
+.exam-register-row{border:1px solid #e7edf5;border-radius:13px;padding:15px;background:#fbfdff}
+.exam-register-title{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.exam-register-title b{display:block;color:#1b3b63;font-size:14px}
+.exam-register-title small{display:block;color:#71829a;font-size:11px;line-height:1.5;margin-top:5px}
+.exam-stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.exam-stats span{background:#edf4ff;color:#5c6f88;padding:8px 10px;border-radius:8px;font-size:10px}
+.exam-stats b{color:#1e5ca9;font-size:13px;margin-right:3px}
+.attempt-list{display:grid;gap:7px;margin-top:12px}
+.score-form{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;align-items:center;background:#fff;border:1px solid #edf1f6;border-radius:9px;padding:8px}
+.score-form span{font-size:12px;font-weight:700;color:#425976}
+.score-form input{margin:0;padding:9px}
+.score-form .btn{margin:0;padding:9px 12px;font-size:11px}
+.exam-empty{background:#fff;border:1px solid #e4ebf4;padding:18px;border-radius:13px;color:#526780;line-height:1.6}
+.exam-empty b{color:#1d3e67}
+@media(max-width:720px){.exam-centre{padding:16px}.exam-grid{grid-template-columns:1fr}.exam-card{padding:15px}.exam-tabs span{font-size:10px}.score-form{grid-template-columns:1fr 90px}.score-form .btn{grid-column:1/-1}.exam-heading h2{font-size:23px}}
