@@ -57,16 +57,13 @@ function showForm(mode){
   try{
    const data=Object.fromEntries(new FormData(form));
    if(developerRegister){
-    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{emailRedirectTo:"https://thomasblessings20-beep.github.io/Edusphere/",data:{full_name:data.fullName}}});
-    if(error)throw error;
-    if(auth.session){
-     const claim=await db.functions.invoke("claim-first-developer");
-     if(claim.error)throw new Error(claim.error.message||"Could not activate Super Admin access.");
-     notify("Super Admin registration successful.");
-     await loadWorkspace();
-    }else{
-     content.innerHTML='<h2>Verify your email</h2><p class="sub">A confirmation link has been sent to reeceaondowase@gmail.com. Open that email, confirm your address, then return to EduSphere and choose Developer sign in. Your Super Admin role will be activated after verification.</p><button class="btn btn-primary" data-action="developer">Continue to Developer sign in</button>';
-    }
+    const {data:created,error:createError}=await db.functions.invoke("claim-first-developer",{body:{action:"register",email:data.email,password:data.password,full_name:data.fullName,setup_code:data.setup_code}});
+    if(createError)throw new Error(createError.message||"Could not create the Super Admin account.");
+    if(created?.error)throw new Error(created.error);
+    const {error:loginError}=await db.auth.signInWithPassword({email:data.email,password:data.password});
+    if(loginError)throw loginError;
+    notify("Super Admin account created successfully.");
+    await loadWorkspace();
    }else if(register){
     const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level,address:data.address,city:data.city,state:data.state,country:data.country,registration_number:data.registration_number,school_type:data.school_type,website:data.website}}});
     if(error)throw error;
