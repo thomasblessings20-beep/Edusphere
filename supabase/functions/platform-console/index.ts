@@ -27,6 +27,22 @@ Deno.serve(async(req:Request)=>{
    const {data,error}=await admin.from("schools").update(update).eq("id",schoolId).select("id,name,status").single();if(error)throw error;
    await log(schoolId,action,{status});return send({school:data,message:status==="active"?"School access activated.":"School access suspended."});
   }
+  if(action==="register_school"){
+   if(!dev)return send({error:"Developer access is required."},403);
+   const name=String(body.name||"").trim(),email=String(body.email||"").trim().toLowerCase(),fullName=String(body.contact_person||"").trim();
+   if(!name||!email||!fullName)return send({error:"School name, owner name and owner email are required."},400);
+   const {data:list,error:listError}=await admin.auth.admin.listUsers({page:1,perPage:1000});if(listError)throw listError;
+   let owner=list.users.find((u:any)=>u.email?.toLowerCase()===email)||null;
+   if(!owner){const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://thomasblessings20-beep.github.io/Edusphere/",data:{full_name:fullName,school_name:name,phone:body.phone||null}});if(inviteError)throw inviteError;owner=invited.user;}
+   if(!owner)return send({error:"Could not create or locate the school owner account."},400);
+   const {error:profileError}=await admin.from("profiles").upsert({id:owner.id,full_name:fullName,phone:body.phone||null},{onConflict:"id"});if(profileError)throw profileError;
+   const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,42)||"school";
+   const levels=Array.isArray(body.education_levels)&&body.education_levels.length?body.education_levels:["primary","secondary"];
+   const {data:school,error:schoolError}=await admin.from("schools").insert({name,slug:slug+"-"+crypto.randomUUID().slice(0,6),email,phone:body.phone||null,address:body.address||null,city:body.city||null,state:body.state||null,country:body.country||"Nigeria",registration_number:body.registration_number||null,school_type:body.school_type||null,contact_person:fullName,website:body.website||null,education_levels:levels,status:"pending"}).select("id,name,status").single();if(schoolError)throw schoolError;
+   const {error:memberError}=await admin.from("school_memberships").upsert({school_id:school.id,user_id:owner.id,role:"school_owner",is_active:true},{onConflict:"school_id,user_id"});if(memberError)throw memberError;
+   await log(school.id,"developer_registered_school",{email,contact_person:fullName});
+   return send({success:true,school,message:"School registration created as pending. "+(owner.email_confirmed_at?"The owner can sign in using their existing account.":"An account invitation has been sent to the school owner.")});
+  }
   if(action==="assign_school_admin"){
    if(!dev)return send({error:"Developer access is required."},403);
    const email=String(body.email||"").trim().toLowerCase(),fullName=String(body.full_name||"").trim(),phone=String(body.phone||"").trim();
