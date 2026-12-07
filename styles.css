@@ -230,3 +230,32 @@ footer{background:rgba(5,25,49,.84);color:#d9e9fb;border-top:1px solid #ffffff35
 .developer-school-form .exam-hint{color:#d5e8fb;margin-top:10px}
 .admin-control-panel .empty-state{color:#d7e8fa}
 @media(max-width:650px){.developer-form-grid{grid-template-columns:1fr}.developer-school-form{padding:14px}}
+
+
+/* Readability and small-screen navigation refinement */
+body{background:#fff!important;color:#15243b}
+.hero{background:linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.90)),url('./assets/campus-graduation.svg') center/cover no-repeat!important}
+.section{background:#fff!important}
+.section-heading h2{font-size:clamp(30px,4vw,42px)!important;line-height:1.16!important;letter-spacing:-1.2px!important;overflow-wrap:normal}
+.section-heading>p{color:#65758b!important}
+.feature-card,.role-list{background:#fff!important;color:#15243b!important;border:1px solid #e4eaf2!important;backdrop-filter:none!important;box-shadow:0 8px 24px rgba(18,49,86,.08)!important}
+.feature-card h3,.role-list b{color:#15243b!important}
+.feature-card p,.role-list small{color:#64748b!important}
+.roles-section{background:#f5f8fc!important}
+.workspace,.developer-dashboard{background:linear-gradient(135deg,rgba(8,35,66,.82),rgba(11,54,93,.78)),url('./assets/campus-graduation.svg') center/cover no-repeat!important;box-shadow:0 12px 36px rgba(6,26,53,.16)!important}
+.workspace-card,.role-login-card,.developer-school-card,.admin-control-panel{background:rgba(255,255,255,.97)!important;color:#15243b!important;border:1px solid #dce6f2!important;backdrop-filter:none!important;box-shadow:0 8px 24px rgba(12,43,78,.10)!important}
+.workspace-card h3,.role-login-card h3,.admin-control-panel h3,.developer-school-card h3{color:#17365d!important}
+.workspace-card p,.role-login-card p,.developer-school-card p{color:#586b83!important}
+.workspace-note,.role-access-note{background:#f3f7fc!important;border:1px solid #dce7f5!important;color:#425674!important;backdrop-filter:none!important}
+.workspace-icon,.role-login-icon{background:#eaf2ff!important;color:#2465bb!important}
+.topbar{background:rgba(255,255,255,.97)!important;border-bottom:1px solid #e8edf4!important}
+.topbar .btn-quiet{color:#29415f}
+@media(max-width:650px){
+ .top-actions .btn-quiet{display:none!important}
+ .top-actions .btn-quiet[data-action="developer"]{display:inline-flex!important;align-items:center;justify-content:center;padding:9px 10px!important;background:#eaf2ff!important;color:#1856ae!important;border:1px solid #cfe0fa!important;border-radius:9px;font-size:11px!important;font-weight:800;white-space:nowrap}
+ .top-actions .btn-install{display:none!important}
+ .top-actions .btn-primary{padding:9px 10px!important;font-size:10px!important;white-space:nowrap}
+ .section-heading h2{font-size:30px!important;line-height:1.16!important;letter-spacing:-1px!important}
+ .section-heading>p{font-size:13px!important;line-height:1.65!important;color:#65758b!important}
+ .workspace,.developer-dashboard{background:linear-gradient(135deg,rgba(8,35,66,.88),rgba(11,54,93,.86)),url('./assets/campus-graduation.svg') center/cover no-repeat!important}
+}
