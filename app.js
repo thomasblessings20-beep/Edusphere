@@ -27,13 +27,13 @@ function showForm(mode){
  <p class="switch-text">Already registered? <button class="text-button" data-action="login">Sign in</button></p>`:
  developerRegister?`<h2 id="modal-title">First Super Admin registration</h2><p class="sub">This one-time setup is reserved for the authorised EduSphere platform owner. Use the email below and create your own private password.</p><form id="developer-register-form">
  <label class="field"><span>Full name</span><input name="fullName" required maxlength="100" autocomplete="name" placeholder="Your full name"></label>
- <label class="field"><span>Authorised email address</span><input name="email" type="email" value="reeceaondowase@gmail.com" readonly></label>
+ <label class="field"><span>Authorised email address</span><input name="email" type="email" value="reeceaondonenge@gmail.com" readonly></label>
  <label class="field"><span>Create password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
  <button class="btn btn-primary" type="submit">Send verification code →</button></form>
  <p class="exam-hint">After creating your password, EduSphere will email you a verification code. Enter that code on the next screen to activate your one-time Super Admin registration.</p>
  <p class="switch-text">Already registered? <button class="text-button" data-action="developer">Sign in</button></p>`:
  `<h2 id="modal-title">${developer?"Developer sign in":"Welcome back"}</h2><p class="sub">${developer?"Sign in with the authorised EduSphere Super Admin account.":"Sign in to your EduSphere workspace."}</p><form id="login-form">
- <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="Your registered email" ${developer?'value="reeceaondowase@gmail.com"':''}></label>
+ <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="Your registered email" ${developer?'value="reeceaondonenge@gmail.com"':''}></label>
  <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
  <button class="btn btn-primary" type="submit">Sign in securely →</button></form>
  ${developer?'':'<p class="switch-text">New school? <button class="text-button" data-action="register">Register your school</button></p>'}`;
