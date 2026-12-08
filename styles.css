@@ -482,3 +482,7 @@ body{background:#fff!important;color:#15243b}
 .ai-chat-form .btn{min-height:44px}
 .ai-tutor-footnote{font-size:10px;line-height:1.4;color:#75869a;margin:10px 0 0}
 @media(max-width:480px){.ai-chat-form{align-items:stretch}.ai-chat-form .btn{padding:10px}.ai-tutor-chips button{font-size:11px}}
+
+.lesson-create-choice{display:grid;gap:7px;margin:4px 0 14px}.lesson-create-choice span{font-size:12px;color:#6b7f94;text-align:center}
+.lesson-upload-box{display:grid;gap:6px;padding:14px;border:1px dashed #8baed7;border-radius:13px;background:#f5f9ff;color:#1d426d}
+.lesson-upload-box small{font-size:11px;color:#647a92}.lesson-upload-box input{max-width:100%;font-size:13px;color:#34536f}.lesson-file-note{display:block;color:#3171b8;margin-top:5px}#lesson-ai-generate{width:100%}
