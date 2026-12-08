@@ -7,13 +7,7 @@ let currentMemberships=[];
 function notify(message){toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),3600)}
 function closeModal(){modal.hidden=true}
 let nigeriaLocationsPromise=null;
-const locationCountries=(()=>{
- try{
-  const codes=Intl.supportedValuesOf("region");
-  const names=new Intl.DisplayNames(["en"],{type:"region"});
-  return [...new Set(codes.map(code=>names.of(code)).filter(x=>x&&x.length>1&&!/^[A-Z]{2}$/.test(x)))].sort((a,b)=>a.localeCompare(b));
- }catch(_){return ["Australia","Canada","Ghana","India","Kenya","Nigeria","South Africa","United Kingdom","United States"]}
-})();
+
 function loadNigeriaLocations(){
  if(!nigeriaLocationsPromise)nigeriaLocationsPromise=fetch("./data/nigeria_locations.json").then(r=>{if(!r.ok)throw new Error("Could not load Nigeria location directory");return r.json()});
  return nigeriaLocationsPromise;
@@ -25,8 +19,9 @@ function fillSelect(select,items,placeholder){
 function attachLocationSelectors(form){
  const country=form.elements.country,state=form.elements.state,lga=form.elements.lga,town=form.elements.city;
  if(!country||!state||!lga||!town)return;
- fillSelect(country,locationCountries,"Choose country");
+ fillSelect(country,["Nigeria"],"Choose country");
  country.value="Nigeria";
+ fetch("https://countriesnow.space/api/v0.1/countries").then(r=>r.json()).then(result=>{const names=(result.data||[]).map(x=>typeof x==="string"?x:x.country).filter(Boolean);if(names.length){fillSelect(country,[...new Set(["Nigeria",...names])].sort((a,b)=>a.localeCompare(b)),"Choose country");country.value="Nigeria";}}).catch(()=>{});
  const reset=(select,label)=>fillSelect(select,[],label);
  const loadStates=async()=>{
   reset(state,"Loading states…");reset(lga,"Choose a state first");reset(town,"Choose a local area first");
@@ -34,7 +29,7 @@ function attachLocationSelectors(form){
    try{const data=await loadNigeriaLocations();fillSelect(state,data.states.map(x=>x.name),"Choose state");}
    catch(e){notify(e.message);}
   }else{
-   reset(lga,"Choose a state first");reset(town,"Select a state to continue");
+   reset(lga,"Not separately used for this country");reset(town,"Loading towns…");
    try{
     const response=await fetch("https://countriesnow.space/api/v0.1/countries/states",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({country:country.value})});
     const result=await response.json();const states=(result.data?.states||[]).map(x=>typeof x==="string"?x:x.name).filter(Boolean);
@@ -45,6 +40,7 @@ function attachLocationSelectors(form){
  country.addEventListener("change",loadStates);
  state.addEventListener("change",async()=>{
   reset(lga,"Loading local areas…");reset(town,"Choose a local area first");
+  lga.disabled=false;
   if(!state.value)return;
   if(country.value==="Nigeria"){
    try{const data=await loadNigeriaLocations();const selected=data.states.find(x=>x.name===state.value);fillSelect(lga,(selected?.lgas||[]).map(x=>x.name),"Choose LGA");}
@@ -53,19 +49,17 @@ function attachLocationSelectors(form){
    try{
     const response=await fetch("https://countriesnow.space/api/v0.1/countries/state/cities",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({country:country.value,state:state.value})});
     const result=await response.json();const places=result.data||[];
-    fillSelect(lga,places,"Choose city / district");
+    fillSelect(lga,["Not applicable"],"Local government / district");lga.value="Not applicable";lga.disabled=true;
+    fillSelect(town,places,"Choose town / city");
    }catch(_){reset(lga,"Local areas unavailable");}
   }
  });
  lga.addEventListener("change",async()=>{
   reset(town,"Loading towns…");
-  if(!lga.value)return;
+  if(!lga.value||country.value!=="Nigeria")return;
   if(country.value==="Nigeria"){
    try{const data=await loadNigeriaLocations();const selected=data.states.find(x=>x.name===state.value)?.lgas.find(x=>x.name===lga.value);fillSelect(town,selected?.areas||[],"Choose town / community");}
    catch(e){notify(e.message);}
-  }else{
-   fillSelect(town,[],"Town list unavailable — enter below");
-   town.disabled=false;town.outerHTML='<input name="city" required placeholder="Enter town / community">';
   }
  });
  loadStates();
@@ -113,7 +107,7 @@ function showForm(mode){
   }).catch(()=>{});
  }
  const form=content.querySelector("form");
- if(register)attachLocationSelectors(form);
+ attachLocationSelectors(form);
  form.addEventListener("submit",async e=>{
   e.preventDefault();
   const button=form.querySelector('button[type="submit"]');
