@@ -6,6 +6,70 @@ document.getElementById("year").textContent=new Date().getFullYear();
 let currentMemberships=[];
 function notify(message){toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),3600)}
 function closeModal(){modal.hidden=true}
+let nigeriaLocationsPromise=null;
+const locationCountries=(()=>{
+ try{
+  const codes=Intl.supportedValuesOf("region");
+  const names=new Intl.DisplayNames(["en"],{type:"region"});
+  return [...new Set(codes.map(code=>names.of(code)).filter(x=>x&&x.length>1&&!/^[A-Z]{2}$/.test(x)))].sort((a,b)=>a.localeCompare(b));
+ }catch(_){return ["Australia","Canada","Ghana","India","Kenya","Nigeria","South Africa","United Kingdom","United States"]}
+})();
+function loadNigeriaLocations(){
+ if(!nigeriaLocationsPromise)nigeriaLocationsPromise=fetch("./data/nigeria_locations.json").then(r=>{if(!r.ok)throw new Error("Could not load Nigeria location directory");return r.json()});
+ return nigeriaLocationsPromise;
+}
+function fillSelect(select,items,placeholder){
+ select.innerHTML='<option value="">'+escapeHtml(placeholder)+'</option>'+items.map(item=>'<option value="'+escapeHtml(item)+'">'+escapeHtml(item)+'</option>').join("");
+ select.disabled=!items.length;
+}
+function attachLocationSelectors(form){
+ const country=form.elements.country,state=form.elements.state,lga=form.elements.lga,town=form.elements.city;
+ if(!country||!state||!lga||!town)return;
+ fillSelect(country,locationCountries,"Choose country");
+ country.value="Nigeria";
+ const reset=(select,label)=>fillSelect(select,[],label);
+ const loadStates=async()=>{
+  reset(state,"Loading states…");reset(lga,"Choose a state first");reset(town,"Choose a local area first");
+  if(country.value==="Nigeria"){
+   try{const data=await loadNigeriaLocations();fillSelect(state,data.states.map(x=>x.name),"Choose state");}
+   catch(e){notify(e.message);}
+  }else{
+   reset(lga,"Choose a state first");reset(town,"Select a state to continue");
+   try{
+    const response=await fetch("https://countriesnow.space/api/v0.1/countries/states",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({country:country.value})});
+    const result=await response.json();const states=(result.data?.states||[]).map(x=>typeof x==="string"?x:x.name).filter(Boolean);
+    fillSelect(state,states,"Choose state");
+   }catch(_){reset(state,"States unavailable — retry by changing country");}
+  }
+ };
+ country.addEventListener("change",loadStates);
+ state.addEventListener("change",async()=>{
+  reset(lga,"Loading local areas…");reset(town,"Choose a local area first");
+  if(!state.value)return;
+  if(country.value==="Nigeria"){
+   try{const data=await loadNigeriaLocations();const selected=data.states.find(x=>x.name===state.value);fillSelect(lga,(selected?.lgas||[]).map(x=>x.name),"Choose LGA");}
+   catch(e){notify(e.message);}
+  }else{
+   try{
+    const response=await fetch("https://countriesnow.space/api/v0.1/countries/state/cities",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({country:country.value,state:state.value})});
+    const result=await response.json();const places=result.data||[];
+    fillSelect(lga,places,"Choose city / district");
+   }catch(_){reset(lga,"Local areas unavailable");}
+  }
+ });
+ lga.addEventListener("change",async()=>{
+  reset(town,"Loading towns…");
+  if(!lga.value)return;
+  if(country.value==="Nigeria"){
+   try{const data=await loadNigeriaLocations();const selected=data.states.find(x=>x.name===state.value)?.lgas.find(x=>x.name===lga.value);fillSelect(town,selected?.areas||[],"Choose town / community");}
+   catch(e){notify(e.message);}
+  }else{
+   fillSelect(town,[],"Town list unavailable — enter below");
+   town.disabled=false;town.outerHTML='<input name="city" required placeholder="Enter town / community">';
+  }
+ });
+ loadStates();
+}
 function showForm(mode){
  modal.hidden=false;
  const register=mode==="register",developer=mode==="developer",developerRegister=mode==="developer-register";
@@ -15,9 +79,10 @@ function showForm(mode){
  <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="you@school.com"></label>
  <label class="field"><span>Phone number</span><input name="phone" autocomplete="tel" required placeholder="+234..."></label>
  <label class="field"><span>School address</span><input name="address" required placeholder="Street / area"></label>
- <label class="field"><span>City / town</span><input name="city" required></label>
- <label class="field"><span>State</span><input name="state" required></label>
- <label class="field"><span>Country</span><input name="country" value="Nigeria" required></label>
+ <label class="field"><span>Country</span><select name="country" required><option value="Nigeria" selected>Nigeria</option></select></label>
+ <label class="field"><span>State</span><select name="state" required disabled><option value="">Loading states…</option></select></label>
+ <label class="field"><span>Local Government Area / District</span><select name="lga" required disabled><option value="">Choose a state first</option></select></label>
+ <label class="field"><span>Town / community</span><select name="city" required disabled><option value="">Choose an LGA first</option></select></label>
  <label class="field"><span>School registration number (if available)</span><input name="registration_number"></label>
  <label class="field"><span>School type</span><select name="school_type"><option value="private">Private</option><option value="public">Public / Government</option><option value="mission">Mission / Faith-based</option><option value="other">Other</option></select></label>
  <label class="field"><span>School website (optional)</span><input name="website" type="url" placeholder="https://"></label>
@@ -48,6 +113,7 @@ function showForm(mode){
   }).catch(()=>{});
  }
  const form=content.querySelector("form");
+ if(register)attachLocationSelectors(form);
  form.addEventListener("submit",async e=>{
   e.preventDefault();
   const button=form.querySelector('button[type="submit"]');
@@ -71,7 +137,7 @@ function showForm(mode){
      showDeveloperVerification(data.email,data.fullName,data.password,"signup");
     }
    }else if(register){
-    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level,address:data.address,city:data.city,state:data.state,country:data.country,registration_number:data.registration_number,school_type:data.school_type,website:data.website}}});
+    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level,address:data.address,city:data.city,town:data.city,lga:data.lga,state:data.state,country:data.country,registration_number:data.registration_number,school_type:data.school_type,website:data.website}}});
     if(error)throw error;
     if(auth.session){await provisionSchool();await loadWorkspace();}
     else{content.innerHTML='<h2>Check your email</h2><p class="sub">EduSphere has created your account request. Open the confirmation link sent to your email, then return here and sign in to finish setting up your school.</p><button class="btn btn-primary" data-action="login">Continue to sign in</button>';content.querySelector('[data-action="login"]').onclick=()=>showForm("login");}
