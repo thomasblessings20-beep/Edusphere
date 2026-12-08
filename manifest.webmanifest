@@ -1,1 +1,20 @@
-{"name":"EduSphere — School & Learning Portal","short_name":"EduSphere","description":"A connected learning and school management platform.","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#f7f9fc","theme_color":"#123b70","icons":[{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "id": "./",
+  "name": "EduSphere",
+  "short_name": "EduSphere",
+  "description": "EduSphere — school, teaching and learning in one place.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f9fc",
+  "theme_color": "#123b70",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
