@@ -21,7 +21,7 @@ function attachLocationSelectors(form){
  if(!country||!state||!lga||!town)return;
  fillSelect(country,["Nigeria"],"Choose country");
  country.value="Nigeria";
- fetch("https://countriesnow.space/api/v0.1/countries").then(r=>r.json()).then(result=>{const names=(result.data||[]).map(x=>typeof x==="string"?x:x.country).filter(Boolean);if(names.length){fillSelect(country,[...new Set(["Nigeria",...names])].sort((a,b)=>a.localeCompare(b)),"Choose country");country.value="Nigeria";}}).catch(()=>{});
+ fetch("https://countriesnow.space/api/v0.1/countries").then(r=>r.json()).then(result=>{const selected=country.value;const names=(result.data||[]).map(x=>typeof x==="string"?x:x.country).filter(Boolean);if(names.length){fillSelect(country,[...new Set(["Nigeria",...names])].sort((a,b)=>a.localeCompare(b)),"Choose country");country.value=names.includes(selected)||selected==="Nigeria"?selected:"Nigeria";}}).catch(()=>{});
  const reset=(select,label)=>fillSelect(select,[],label);
  const loadStates=async()=>{
   reset(state,"Loading states…");reset(lga,"Choose a state first");reset(town,"Choose a local area first");
