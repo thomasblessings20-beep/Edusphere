@@ -17,8 +17,10 @@ Deno.serve(async(req:Request)=>{
   if(action==="list_schools"){
    if(!dev)return send({error:"Developer access has not been assigned to this account."},403);
    const {data,error}=await admin.from("schools").select("*").order("created_at",{ascending:false});if(error)throw error;
-   const {data:counts}=await admin.from("school_memberships").select("school_id,role,is_active");
-   return send({schools:(data||[]).map(s=>({...s,memberships:(counts||[]).filter(m=>m.school_id===s.id)}))});
+   const {data:counts}=await admin.from("school_memberships").select("school_id,user_id,role,is_active");
+   const authUsers:any[]=[];for(let page=1;page<=20;page++){const {data:batch,error:userError}=await admin.auth.admin.listUsers({page,perPage:1000});if(userError)throw userError;authUsers.push(...(batch.users||[]));if(!batch.users||batch.users.length<1000)break;}
+   const userMap=new Map(authUsers.map((u:any)=>[u.id,u]));
+   return send({schools:(data||[]).map(s=>({...s,memberships:(counts||[]).filter(m=>m.school_id===s.id).map(m=>{const u=userMap.get(m.user_id);return {...m,email:u?.email||null,full_name:u?.user_metadata?.full_name||null,email_confirmed_at:u?.email_confirmed_at||null,invited_at:u?.invited_at||null};})}))});
   }
   if(["approve_school","suspend_school","reactivate_school"].includes(action)){
    if(!dev)return send({error:"Developer access is required."},403);if(!schoolId)return send({error:"School is required."},400);
@@ -26,6 +28,18 @@ Deno.serve(async(req:Request)=>{
    if(status==="active"){update.approved_at=new Date().toISOString();update.approved_by=user.id;}
    const {data,error}=await admin.from("schools").update(update).eq("id",schoolId).select("id,name,status").single();if(error)throw error;
    await log(schoolId,action,{status});return send({school:data,message:status==="active"?"School access activated.":"School access suspended."});
+  }
+  if(action==="resend_school_invitation"){
+   if(!dev)return send({error:"Developer access is required."},403);
+   const userId=String(body.user_id||"");if(!schoolId||!userId)return send({error:"School and account are required."},400);
+   const {data:membership,error:membershipError}=await admin.from("school_memberships").select("role").eq("school_id",schoolId).eq("user_id",userId).maybeSingle();if(membershipError)throw membershipError;
+   if(!membership||!["school_owner","school_admin"].includes(membership.role))return send({error:"Only a school owner or school administrator invitation can be resent here."},403);
+   const {data:target,error:targetError}=await admin.auth.admin.getUserById(userId);if(targetError)throw targetError;if(!target.user?.email)return send({error:"Account email not found."},404);
+   if(target.user.email_confirmed_at)return send({error:"This invitation has already been completed. No resend is needed."},409);
+   const {error:resendError}=await callerClient.auth.resend({type:"signup",email:target.user.email,options:{emailRedirectTo:"https://thomasblessings20-beep.github.io/Edusphere/?invite=1"}});
+   if(resendError)throw resendError;
+   await log(schoolId,"resend_school_invitation",{user_id:userId,email:target.user.email,role:membership.role});
+   return send({success:true,message:"A fresh invitation/confirmation email has been sent to "+target.user.email+"."});
   }
   if(action==="register_school"){
    if(!dev)return send({error:"Developer access is required."},403);
