@@ -392,3 +392,21 @@ body{background:#fff!important;color:#15243b}
 .environment-card.parents .environment-icon{background:#e5f8f8}
 @media(max-width:900px){.edusphere-hero{grid-template-columns:1fr!important;gap:22px!important}.edusphere-hero .hero-copy{max-width:none}.student-showcase{max-width:760px;width:100%;margin:0 auto}.environment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.edusphere-hero{padding:28px 18px!important}.student-labels{grid-template-columns:1fr 1fr}.student-labels span{padding:9px}.student-labels b{font-size:13px}.student-labels small{font-size:11px}.environment-grid{grid-template-columns:1fr}.environment-card{padding:16px}.environment-card .btn{font-size:11px;padding:8px 10px}.learning-environments{padding:28px 16px 40px}}
+
+
+/* Restore roles text contrast; preserve all existing backgrounds */
+.roles-section .roles-copy .eyebrow{color:#24629e!important}
+.roles-section .roles-copy h2{color:#15375f!important;text-shadow:none!important}
+.roles-section .roles-copy h2 em{color:#1768d5!important}
+.roles-section .roles-copy>p{color:#526780!important;text-shadow:none!important}
+.roles-section .role-list>div{background:rgba(255,255,255,.96)!important;border:1px solid #dce6f2!important;box-shadow:0 8px 24px rgba(18,49,86,.07)!important}
+.roles-section .role-list b{color:#17365d!important}
+.roles-section .role-list small{color:#5b6f87!important}
+.roles-section .role-list>div>span:last-child{color:#1768d5!important}
+.btn-demo{background:#eaf3ff!important;color:#174b83!important;border:1px solid #bcd5f5!important;box-shadow:0 8px 20px rgba(23,104,213,.10)!important}
+.demo-preview-list{display:grid;gap:10px;margin:18px 0}
+.demo-preview-list>div{padding:13px 15px;border:1px solid #dce7f5;border-radius:13px;background:#f6f9fe}
+.demo-preview-list b,.demo-preview-list span{display:block}
+.demo-preview-list b{color:#17365d;margin-bottom:4px}
+.demo-preview-list span{color:#5b6f87;font-size:13px;line-height:1.5}
+@media(max-width:650px){.edusphere-hero .hero-actions{display:flex;flex-direction:column;align-items:stretch}.edusphere-hero .hero-actions .btn{width:100%}}
