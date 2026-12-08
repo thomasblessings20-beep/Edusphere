@@ -319,7 +319,35 @@ async function showAITutor(){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;e.preventDefault();if(b.dataset.action==="register"||b.dataset.action==="login"||b.dataset.action==="developer")showForm(b.dataset.action);if(b.dataset.action==="demo")showDemo();if(b.dataset.action==="ai-learning")showAITutor();if(b.dataset.action==="demo-next"){eduDemoStep=Math.min(eduDemoStep+1,eduDemoSlides.length-1);showDemoStep()}if(b.dataset.action==="demo-back"){eduDemoStep=Math.max(eduDemoStep-1,0);showDemoStep()}if(b.dataset.action==="demo-finish")closeModal();if(b.dataset.action==="close")closeModal()});
 modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
 document.querySelector(".menu-toggle")?.addEventListener("click",()=>{const nav=document.querySelector(".topbar nav");nav.style.display=nav.style.display==="flex"?"":"flex";nav.style.cssText=nav.style.display==="flex"?"display:flex;position:absolute;top:68px;left:0;right:0;padding:20px;background:white;flex-direction:column;box-shadow:0 12px 20px #142d4e18":""});
-(async()=>{const {data:{session}}=await db.auth.getSession();if(session){try{await provisionSchool();await loadWorkspace()}catch(e){notify(e.message)}}})();
+async function handleInvitationPasswordSetup(){
+ const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+ const isInvite=hash.get("type")==="invite"||new URLSearchParams(location.search).get("invite")==="1";
+ if(!isInvite)return false;
+ modal.hidden=false;
+ const {data:{session},error}=await db.auth.getSession();
+ if(error||!session){
+  content.innerHTML='<h2>Invitation link unavailable</h2><p class="sub">This invitation may have expired or already been used. Ask the person who invited you to send a new invitation.</p><button class="btn btn-primary" type="button" id="invite-back">Return to EduSphere</button>';
+  document.getElementById("invite-back").onclick=()=>{history.replaceState({},document.title,location.pathname);modal.hidden=true;};
+  return true;
+ }
+ content.innerHTML='<h2>Create your EduSphere password</h2><p class="sub">Your invitation has been accepted. Create a password to secure your account, then confirm it below.</p><form id="invite-password-form"><label class="field"><span>New password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label><label class="field"><span>Confirm password</span><input name="confirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Enter the same password again"></label><button class="btn btn-primary" type="submit">Save password and continue →</button></form><p class="exam-hint">Use at least 8 characters. Keep your password private.</p>';
+ const form=document.getElementById("invite-password-form");
+ form.onsubmit=async e=>{
+  e.preventDefault();const d=Object.fromEntries(new FormData(form)),btn=form.querySelector("button");
+  if(d.password!==d.confirm){notify("The passwords do not match.");return;}
+  if(d.password.length<8){notify("Your password must be at least 8 characters.");return;}
+  btn.disabled=true;btn.textContent="Saving password…";
+  try{
+   const {error:updateError}=await db.auth.updateUser({password:d.password});
+   if(updateError)throw updateError;
+   history.replaceState({},document.title,location.pathname);
+   notify("Password created successfully. Welcome to EduSphere.");
+   await loadWorkspace();
+  }catch(err){notify(err.message||"Could not save your password.");btn.disabled=false;btn.textContent="Save password and continue →";}
+ };
+ return true;
+}
+(async()=>{if(await handleInvitationPasswordSetup())return;const {data:{session}}=await db.auth.getSession();if(session){try{await provisionSchool();await loadWorkspace()}catch(e){notify(e.message)}}})();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
 
 
