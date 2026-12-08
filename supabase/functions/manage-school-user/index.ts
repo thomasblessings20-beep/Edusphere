@@ -35,7 +35,7 @@ Deno.serve(async (req: Request) => {
     }
     const normalizedEmail = String(email).trim().toLowerCase();
     const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(normalizedEmail, {
-      redirectTo: "https://thomasblessings20-beep.github.io/Edusphere/",
+      redirectTo: "https://thomasblessings20-beep.github.io/Edusphere/?invite=1",
       data: { full_name: String(full_name).trim(), school_id, invited_role: role }
     });
     if (inviteError || !invited.user) return send({ error: inviteError?.message || "Could not send the account invitation." }, 400);
