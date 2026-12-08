@@ -432,3 +432,30 @@ body{background:#fff!important;color:#15243b}
   border:1px solid rgba(255,255,255,.85)!important;
   box-shadow:0 10px 28px rgba(3,20,42,.20)!important;
 }
+
+
+/* Guided demo tour: isolated fictional preview, never a live school workspace */
+.demo-tour{color:#17365d}
+.demo-tour-top{display:flex;justify-content:space-between;gap:12px;color:#52749b;font-size:11px;font-weight:800;letter-spacing:.12em}
+.demo-progress{display:flex;gap:6px;margin:13px 0 20px}
+.demo-progress i{height:5px;flex:1;border-radius:10px;background:#e4ebf4}
+.demo-progress i.active{background:#236bd5}
+.demo-tour-tag{display:inline-block;color:#1768d5;font-size:11px;font-weight:800;letter-spacing:.12em;margin-bottom:8px}
+.demo-tour h2{color:#17365d!important;text-shadow:none!important;margin:0 0 8px}
+.demo-tour .sub{color:#5b6f87!important;text-shadow:none!important;line-height:1.6}
+.demo-screen{border:1px solid #dce7f5;border-radius:16px;background:#f7faff;padding:14px;margin:16px 0}
+.demo-screen-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid #e2eaf4;color:#17365d}
+.demo-screen-head span{font-size:9px;font-weight:800;color:#3171b8;letter-spacing:.08em}
+.demo-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.demo-stat-grid>div{background:#fff;border:1px solid #e3ebf5;border-radius:11px;padding:11px}
+.demo-stat-grid b,.demo-stat-grid span{display:block}
+.demo-stat-grid b{font-size:18px;color:#1768d5}
+.demo-stat-grid span{font-size:11px;color:#60758c;margin-top:3px}
+.demo-screen-items{display:grid;gap:8px}
+.demo-screen-items>div{background:#fff;border:1px solid #e3ebf5;border-radius:10px;padding:11px}
+.demo-screen-items strong,.demo-screen-items small{display:block}
+.demo-screen-items strong{font-size:13px;color:#17365d}
+.demo-screen-items small{font-size:11px;line-height:1.45;color:#62778d;margin-top:4px}
+.demo-disclaimer{font-size:11px;line-height:1.5;color:#657991;background:#f1f6fc;border-radius:10px;padding:10px 12px}
+.demo-tour-actions{display:flex;justify-content:space-between;gap:10px;margin-top:15px}
+.demo-tour-actions .btn{flex:1}
