@@ -33,7 +33,7 @@ Deno.serve(async(req:Request)=>{
    if(!name||!email||!fullName)return send({error:"School name, owner name and owner email are required."},400);
    const {data:list,error:listError}=await admin.auth.admin.listUsers({page:1,perPage:1000});if(listError)throw listError;
    let owner=list.users.find((u:any)=>u.email?.toLowerCase()===email)||null;
-   if(!owner){const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://thomasblessings20-beep.github.io/Edusphere/?invite=1",data:{full_name:fullName,school_name:name,phone:body.phone||null}});if(inviteError)throw inviteError;owner=invited.user;}
+   if(!owner){const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://thomasblessings20-beep.github.io/Edusphere/",data:{full_name:fullName,school_name:name,phone:body.phone||null}});if(inviteError)throw inviteError;owner=invited.user;}
    if(!owner)return send({error:"Could not create or locate the school owner account."},400);
    const {error:profileError}=await admin.from("profiles").upsert({id:owner.id,full_name:fullName,phone:body.phone||null},{onConflict:"id"});if(profileError)throw profileError;
    const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,42)||"school";
@@ -51,7 +51,7 @@ Deno.serve(async(req:Request)=>{
    if(school.status!=="active")return send({error:"Approve the school before assigning its administrator."},400);
    const {data:list,error:listError}=await admin.auth.admin.listUsers({page:1,perPage:1000});if(listError)throw listError;
    let target=list.users.find((u:any)=>u.email?.toLowerCase()===email)||null;
-   if(!target){const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://thomasblessings20-beep.github.io/Edusphere/?invite=1",data:{full_name:fullName,school_id:schoolId,invited_role:"school_admin"}});if(inviteError)throw inviteError;target=invited.user;}
+   if(!target){const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://thomasblessings20-beep.github.io/Edusphere/",data:{full_name:fullName,school_id:schoolId,invited_role:"school_admin"}});if(inviteError)throw inviteError;target=invited.user;}
    if(!target)return send({error:"Could not create or locate this administrator account."},400);
    const {error:profileError}=await admin.from("profiles").upsert({id:target.id,full_name:fullName,phone:phone||null},{onConflict:"id"});if(profileError)throw profileError;
    const {error:memberError}=await admin.from("school_memberships").upsert({school_id:schoolId,user_id:target.id,role:"school_admin",is_active:true},{onConflict:"school_id,user_id"});if(memberError)throw memberError;
