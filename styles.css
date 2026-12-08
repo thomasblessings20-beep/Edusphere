@@ -459,3 +459,26 @@ body{background:#fff!important;color:#15243b}
 .demo-disclaimer{font-size:11px;line-height:1.5;color:#657991;background:#f1f6fc;border-radius:10px;padding:10px 12px}
 .demo-tour-actions{display:flex;justify-content:space-between;gap:10px;margin-top:15px}
 .demo-tour-actions .btn{flex:1}
+
+
+/* AI learning assistant chat */
+.ai-learning-card .btn{margin-top:14px}
+.ai-tutor{color:#17365d}
+.ai-tutor-heading{display:flex;align-items:center;gap:12px}
+.ai-tutor-heading h2{margin:0;color:#17365d!important;text-shadow:none!important}
+.ai-tutor-heading .sub{margin:4px 0 0;color:#62768c!important;text-shadow:none!important}
+.ai-tutor-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#e8f1ff;color:#1768d5;font-size:26px}
+.ai-tutor-chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0}
+.ai-tutor-chips button{white-space:nowrap;border:1px solid #dce7f5;border-radius:20px;background:#f6f9ff;color:#315b87;padding:8px 11px;font-size:12px}
+.ai-chat-log{height:min(42vh,390px);min-height:220px;overflow-y:auto;background:#f5f8fd;border:1px solid #e2eaf4;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ai-message{max-width:94%;padding:11px 13px;border-radius:13px;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+.ai-message b{font-size:11px;display:block;margin-bottom:5px;color:#41648c}
+.ai-message p{margin:0;white-space:pre-wrap;color:#203b5a}
+.ai-answer{align-self:flex-start;background:white;border:1px solid #e3ebf5}
+.ai-question{align-self:flex-end;background:#e6f0ff;border:1px solid #d4e4fb}
+.ai-thinking{color:#61758c;font-size:12px;font-style:italic}
+.ai-chat-form{display:flex;gap:8px;align-items:end;margin-top:12px}
+.ai-chat-form textarea{flex:1;min-width:0;resize:vertical;border:1px solid #d5e1ef;border-radius:12px;padding:12px;font:inherit;color:#17365d;background:white}
+.ai-chat-form .btn{min-height:44px}
+.ai-tutor-footnote{font-size:10px;line-height:1.4;color:#75869a;margin:10px 0 0}
+@media(max-width:480px){.ai-chat-form{align-items:stretch}.ai-chat-form .btn{padding:10px}.ai-tutor-chips button{font-size:11px}}
