@@ -223,7 +223,36 @@ function showDemoStep(){
  content.innerHTML=`<div class="demo-tour"><div class="demo-tour-top"><span>EDUSPHERE PRODUCT TOUR</span><span>${eduDemoStep+1} / ${eduDemoSlides.length}</span></div><div class="demo-progress">${eduDemoSlides.map((_,i)=>`<i class="${i<=eduDemoStep?"active":""}"></i>`).join("")}</div><span class="demo-tour-tag">${slide.tag}</span><h2 id="modal-title">${slide.title}</h2><p class="sub">${slide.desc}</p><div class="demo-screen"><div class="demo-screen-head"><b>🔷 EduSphere</b><span>DEMO PREVIEW · SAMPLE DATA</span></div><div class="demo-stat-grid">${slide.stats.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div><div class="demo-screen-items">${slide.items.map(x=>`<div><strong>${x[0]} ${x[1]}</strong><small>${x[2]}</small></div>`).join("")}</div></div><p class="demo-disclaimer">This is a guided demonstration using fictional sample information. It does not sign you in, create records, submit exams or change any school data.</p><div class="demo-tour-actions">${eduDemoStep?'<button class="btn btn-outline" data-action="demo-back">← Back</button>':'<button class="btn btn-outline" data-action="close">Exit tour</button>'}<button class="btn btn-primary" data-action="${last?"demo-finish":"demo-next"}">${last?"Finish tour":"Next →"}</button></div></div>`;
 }
 function showDemo(){eduDemoStep=0;showDemoStep();}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;e.preventDefault();if(b.dataset.action==="register"||b.dataset.action==="login"||b.dataset.action==="developer")showForm(b.dataset.action);if(b.dataset.action==="demo")showDemo();if(b.dataset.action==="demo-next"){eduDemoStep=Math.min(eduDemoStep+1,eduDemoSlides.length-1);showDemoStep()}if(b.dataset.action==="demo-back"){eduDemoStep=Math.max(eduDemoStep-1,0);showDemoStep()}if(b.dataset.action==="demo-finish")closeModal();if(b.dataset.action==="close")closeModal()});
+
+let aiTutorMessages=[];
+async function showAITutor(){
+ modal.hidden=false;
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){
+  content.innerHTML='<h2 id="modal-title">Your AI learning assistant</h2><p class="sub">Sign in with your school account to use the AI tutor. Your chat is separate from school records and exams.</p><button class="btn btn-primary" data-action="login">Sign in to ask AI →</button>';
+  return;
+ }
+ aiTutorMessages=[];
+ content.innerHTML='<div class="ai-tutor"><div class="ai-tutor-heading"><span class="ai-tutor-mark">✦</span><div><h2 id="modal-title">AI Learning Assistant</h2><p class="sub">Ask anything. Learn step by step.</p></div></div><div class="ai-tutor-chips"><button type="button" data-prompt="Explain photosynthesis in simple terms.">🌱 Science</button><button type="button" data-prompt="Help me solve this mathematics problem step by step.">➗ Mathematics</button><button type="button" data-prompt="Explain the causes of the Nigerian civil war for a secondary school student.">📘 History</button></div><div class="ai-chat-log" id="ai-chat-log"><div class="ai-message ai-answer"><b>EduSphere AI Tutor</b><p>Hello! I can help with school subjects, homework explanations, writing, languages, science and general questions. What would you like to learn today?</p></div></div><form id="ai-chat-form" class="ai-chat-form"><textarea name="question" rows="2" maxlength="4000" required placeholder="Type your question here…"></textarea><button class="btn btn-primary" type="submit">Send ↑</button></form><p class="ai-tutor-footnote">AI can make mistakes. Check important answers with your teacher or trusted learning materials.</p></div>';
+ const log=document.getElementById("ai-chat-log"),form=document.getElementById("ai-chat-form"),field=form.elements.question;
+ content.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{field.value=b.dataset.prompt;field.focus()});
+ const addMessage=(role,text)=>{const item=document.createElement("div");item.className="ai-message "+(role==="user"?"ai-question":"ai-answer");const label=document.createElement("b");label.textContent=role==="user"?"You":"EduSphere AI Tutor";const p=document.createElement("p");p.textContent=text;item.append(label,p);log.append(item);log.scrollTop=log.scrollHeight;};
+ form.onsubmit=async e=>{
+  e.preventDefault();const question=field.value.trim();if(!question)return;
+  const submit=form.querySelector("button");field.value="";field.disabled=true;submit.disabled=true;submit.textContent="Thinking…";
+  aiTutorMessages.push({role:"user",content:question});addMessage("user",question);
+  const pending=document.createElement("div");pending.className="ai-message ai-answer ai-thinking";pending.textContent="EduSphere AI is preparing an answer…";log.append(pending);log.scrollTop=log.scrollHeight;
+  try{
+   const {data:{session:active}}=await db.auth.getSession();if(!active)throw new Error("Your session has expired. Please sign in again.");
+   const result=await db.functions.invoke("ai-learning-assistant",{body:{messages:aiTutorMessages.slice(-12)}});
+   if(result.error)throw new Error(result.error.message||"The AI tutor could not respond.");
+   const answer=result.data?.answer;if(!answer)throw new Error("The AI tutor returned an empty answer. Please try again.");
+   pending.remove();aiTutorMessages.push({role:"assistant",content:answer});addMessage("assistant",answer);
+  }catch(err){pending.remove();addMessage("assistant",err.message||"Sorry, I could not answer just now. Please try again.");}
+  finally{field.disabled=false;submit.disabled=false;submit.textContent="Send ↑";field.focus();}
+ };
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;e.preventDefault();if(b.dataset.action==="register"||b.dataset.action==="login"||b.dataset.action==="developer")showForm(b.dataset.action);if(b.dataset.action==="demo")showDemo();if(b.dataset.action==="ai-learning")showAITutor();if(b.dataset.action==="demo-next"){eduDemoStep=Math.min(eduDemoStep+1,eduDemoSlides.length-1);showDemoStep()}if(b.dataset.action==="demo-back"){eduDemoStep=Math.max(eduDemoStep-1,0);showDemoStep()}if(b.dataset.action==="demo-finish")closeModal();if(b.dataset.action==="close")closeModal()});
 modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
 document.querySelector(".menu-toggle")?.addEventListener("click",()=>{const nav=document.querySelector(".topbar nav");nav.style.display=nav.style.display==="flex"?"":"flex";nav.style.cssText=nav.style.display==="flex"?"display:flex;position:absolute;top:68px;left:0;right:0;padding:20px;background:white;flex-direction:column;box-shadow:0 12px 20px #142d4e18":""});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){try{await provisionSchool();await loadWorkspace()}catch(e){notify(e.message)}}})();
