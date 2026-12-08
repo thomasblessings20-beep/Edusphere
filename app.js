@@ -116,7 +116,7 @@ function showForm(mode){
   try{
    const data=Object.fromEntries(new FormData(form));
    if(developerRegister){
-    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName}}});
+    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{emailRedirectTo:`${window.location.origin}${window.location.pathname}`,data:{full_name:data.fullName}}});
     if(error&&/already registered|already been registered|user exists/i.test(error.message||"")){
      const otp=await db.auth.signInWithOtp({email:data.email,options:{shouldCreateUser:false}});
      if(otp.error)throw otp.error;
@@ -131,7 +131,7 @@ function showForm(mode){
      showDeveloperVerification(data.email,data.fullName,data.password,"signup");
     }
    }else if(register){
-    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level,address:data.address,city:data.city,town:data.city,lga:data.lga,state:data.state,country:data.country,registration_number:data.registration_number,school_type:data.school_type,website:data.website}}});
+    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{emailRedirectTo:`${window.location.origin}${window.location.pathname}`,data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level,address:data.address,city:data.city,town:data.city,lga:data.lga,state:data.state,country:data.country,registration_number:data.registration_number,school_type:data.school_type,website:data.website}}});
     if(error)throw error;
     if(auth.session){await provisionSchool();await loadWorkspace();}
     else{content.innerHTML='<h2>Check your email</h2><p class="sub">EduSphere has created your account request. Open the confirmation link sent to your email, then return here and sign in to finish setting up your school.</p><button class="btn btn-primary" data-action="login">Continue to sign in</button>';content.querySelector('[data-action="login"]').onclick=()=>showForm("login");}
