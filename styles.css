@@ -509,3 +509,12 @@ body{background:#fff!important;color:#15243b}
 .school-invite-row>div b{font-size:13px;color:#244665;overflow-wrap:anywhere}
 .school-invite-row .btn{font-size:11px;padding:8px 10px}
 @media(max-width:520px){.school-invite-row{align-items:flex-start;flex-direction:column}.school-detail-grid{grid-template-columns:1fr 1fr}}
+
+/* Developer dashboard controls: mobile-friendly clickable filters and reliable hide/show */
+.developer-summary>button.developer-filter-card{appearance:none;text-align:left;cursor:pointer;background:rgba(255,255,255,.13);border:1px solid #ffffff50;border-radius:15px;padding:17px;backdrop-filter:blur(12px);min-width:0}
+.developer-summary>button.developer-filter-card:focus-visible,.developer-school-filters button:focus-visible{outline:3px solid #75baff;outline-offset:3px}
+.developer-summary>button.developer-filter-card[aria-pressed="true"]{background:rgba(38,112,218,.42);border-color:#9dcaff}
+.developer-school-filters{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 22px}
+.developer-school-card[hidden],.registered-school-details[hidden],.assign-admin-form[hidden]{display:none!important}
+.developer-school-card{min-width:0}
+@media(max-width:600px){.developer-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.developer-summary>button.developer-filter-card{padding:13px}.developer-summary b{font-size:23px}}
