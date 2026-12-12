@@ -518,3 +518,8 @@ body{background:#fff!important;color:#15243b}
 .developer-school-card[hidden],.registered-school-details[hidden],.assign-admin-form[hidden]{display:none!important}
 .developer-school-card{min-width:0}
 @media(max-width:600px){.developer-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.developer-summary>button.developer-filter-card{padding:13px}.developer-summary b{font-size:23px}}
+
+/* Keep developer dashboard statistic cards contained on small screens */
+.developer-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.developer-summary>button.developer-filter-card{display:block;width:100%;min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
+.developer-summary>button.developer-filter-card b,.developer-summary>button.developer-filter-card span{overflow-wrap:anywhere;word-break:normal}
