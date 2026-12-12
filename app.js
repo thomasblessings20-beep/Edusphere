@@ -1,6 +1,6 @@
 const SUPABASE_URL="https://ipvriimoeuphpuwtlpex.supabase.co";
 const SUPABASE_KEY="sb_publishable_o6iCb-Qgo25FoiFMm8qEtg_88ldzIlj";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:window.sessionStorage,storageKey:"edusphere-auth-session",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const modal=document.getElementById("modal"),content=document.getElementById("modal-content"),toast=document.getElementById("toast");
 document.getElementById("year").textContent=new Date().getFullYear();
 let currentMemberships=[];
