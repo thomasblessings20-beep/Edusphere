@@ -612,3 +612,14 @@ body{background:#fff!important;color:#15243b}
 .admission-row-actions{display:flex;gap:8px;flex-wrap:wrap}
 .admissions-panel[hidden]{display:none!important}
 @media(max-width:700px){.admission-register-row{grid-template-columns:1fr}.admission-row-actions .btn{flex:1}.admission-type-card{min-height:175px}}
+
+.temporary-admission-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;grid-column:1/-1}
+.temporary-admission-table-wrap{grid-column:1/-1;max-height:520px;overflow:auto;border:1px solid #dce5f0;border-radius:12px;background:#fff}
+.temporary-admission-table{width:100%;border-collapse:collapse;min-width:480px}
+.temporary-admission-table th,.temporary-admission-table td{padding:9px 12px;border-bottom:1px solid #e8eef6;text-align:left}
+.temporary-admission-table th{position:sticky;top:0;background:#edf4fd;color:#23466f;z-index:1}
+.temporary-admission-table td:first-child{width:48px;color:#64748b}
+.temporary-admission-table input{width:100%;min-height:39px;padding:8px 10px;border:1px solid #d2deec;border-radius:8px;background:#fff;color:#18314e}
+.temporary-remove-row{border:0;border-radius:8px;padding:8px 10px;background:#fff0f0;color:#a33333;cursor:pointer}
+.temporary-admission-form>small{grid-column:1/-1;color:#64748b}
+.temporary-admission-form>button[type=submit]{grid-column:1/-1;justify-self:start}
