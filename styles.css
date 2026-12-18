@@ -593,3 +593,22 @@ body{background:#fff!important;color:#15243b}
 .class-subject-assignment>label{margin:14px 0}
 
 .arm-admissions-box{margin-top:22px;padding:20px;border:1px solid #d8e5f3;border-radius:18px;background:#f5f9ff}.arm-admissions-box h3{margin:0 0 7px;color:#18395f}.arm-admissions-box>p{color:#64748b}.quick-admission-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}.quick-admission-form label{display:grid;gap:6px;color:#334b68;font-weight:600}.quick-admission-form input{min-height:43px;padding:9px 11px;border:1px solid #cbd8e8;border-radius:10px;background:#fff;color:#18314e;min-width:0}.quick-admission-form button{align-self:end}#arm-admission-roster{margin-top:14px}
+
+/* Dedicated temporary and permanent admissions workspace */
+.admission-type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:22px 0}
+.admission-type-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:205px;padding:22px;border:1px solid #d8e5f3;border-radius:18px;background:linear-gradient(145deg,#fff,#f2f7ff);color:#1c3554;text-align:left;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.admission-type-card:hover{transform:translateY(-2px);border-color:#2875e8;box-shadow:0 12px 28px #174b8a18}
+.admission-type-card>span{font-size:32px}.admission-type-card>b{font-size:19px;color:#18395f}.admission-type-card small{font-size:13px;line-height:1.55;color:#64748b}.admission-type-card strong{margin-top:auto;color:#246bd0}
+.temporary-admission-form,.permanent-admission-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0 24px;padding:20px;border:1px solid #dce7f5;border-radius:16px;background:#fff}
+.temporary-admission-form label,.permanent-admission-form label{display:grid;gap:7px;color:#334b68;font-weight:650}
+.temporary-admission-form label,.temporary-admission-form small,.temporary-admission-form button,.temporary-admission-form .records-feedback{grid-column:1/-1}
+.temporary-admission-form textarea,.permanent-admission-form input,.permanent-admission-form select,.permanent-admission-form textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbd8e8;border-radius:10px;background:#fff;color:#18314e;font:inherit}
+.temporary-admission-form textarea{min-height:190px;resize:vertical}
+.permanent-admission-form .passport-upload-field{grid-column:1/-1}
+.admission-passport-preview{grid-column:1/-1;padding:12px;border-radius:10px;background:#f2f7ff;color:#64748b}
+.permanent-admission-form button,.permanent-admission-form .records-feedback{grid-column:1/-1}
+.admission-register-row{display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(140px,.8fr) minmax(210px,1fr);align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #e4ebf4}
+.admission-register-row>span{display:grid;gap:4px;color:#263f5d}.admission-register-row small{color:#718096;font-size:12px}
+.admission-row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admissions-panel[hidden]{display:none!important}
+@media(max-width:700px){.admission-register-row{grid-template-columns:1fr}.admission-row-actions .btn{flex:1}.admission-type-card{min-height:175px}}
