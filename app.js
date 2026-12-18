@@ -337,7 +337,11 @@ async function showSchoolDashboard(id,portalRole){
    recordArm=arm;recordSubject=null;
    document.getElementById("records-breadcrumb").textContent=recordClass.name+" / Arm "+arm.arm+" / Select subject";
    const stage=document.getElementById("records-stage");stage.innerHTML='<p class="empty-state">Loading subjects…</p>';
-   const {data:assignedSubjects,error:assignmentError}=await db.from("class_subjects").select("subjects(id,name,code)").eq("school_id",id).eq("class_id",recordClass.id);const data=(assignedSubjects||[]).map(x=>x.subjects).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
+   const sss=/^sss\\s*\\d/i.test(recordClass.name||"");
+   const {data:assignedSubjects,error:assignmentError}=sss
+    ?await db.from("class_arm_subjects").select("subjects(id,name,code)").eq("school_id",id).eq("class_id",recordClass.id).eq("arm_id",armId)
+    :await db.from("class_subjects").select("subjects(id,name,code)").eq("school_id",id).eq("class_id",recordClass.id);
+   const data=(assignedSubjects||[]).map(x=>x.subjects).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
    if(assignmentError){stage.innerHTML='<p class="records-error">Could not load assigned subjects: '+escapeHtml(assignmentError.message)+'</p>';return;}
    stage.innerHTML='<button type="button" class="btn btn-outline" id="records-back-arms">← Arms</button><h3>'+escapeHtml(recordClass.name)+' · Arm '+arm.arm+'</h3><div class="records-subject-picker"><label>Select subject<select id="records-subject-select"><option value="">Choose a subject to record</option>'+(data||[]).map(s=>'<option value="'+s.id+'">'+escapeHtml(s.name)+'</option>').join("")+'</select></label><label>Term<select id="records-term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label><label>Academic session<input id="records-session" value="2026/2027" maxlength="20"></label><button type="button" class="btn btn-primary" id="records-open-sheet">Open score sheet →</button></div>';
    document.getElementById("records-back-arms").onclick=()=>renderRecordArms(recordClass.id,recordClass);
@@ -388,7 +392,7 @@ async function showSchoolDashboard(id,portalRole){
  }
  const classForm=document.getElementById("class-form"),subjectForm=document.getElementById("subject-form"),lessonForm=document.getElementById("lesson-form");
  const curriculumPanel=document.createElement("section");curriculumPanel.className="curriculum-admin-panel";curriculumPanel.id="curriculum-admin-panel";
- curriculumPanel.innerHTML='<div class="tool-heading"><div><span class="eyebrow">BENUE STATE SCHOOLS · NERDC CURRICULUM</span><h2>Approved subject catalogue</h2><p>Choose the subjects your school offers. The secondary lists follow the official NERDC approved offerings used by schools in Benue State and can be assigned to JSS or SSS classes.</p><p><a href="https://nerdc.org.ng/Doc/NERDC-approved-subjects-notice.pdf" target="_blank" rel="noopener">View official NERDC approved subject notice ↗</a></p></div></div><div class="curriculum-controls"><label>Curriculum level<select id="curriculum-level"><option value="jss_1_3">Junior Secondary (JSS 1–3)</option><option value="sss_1_3">Senior Secondary (SSS 1–3)</option><option value="primary_1_3">Primary 1–3</option><option value="primary_4_6">Primary 4–6</option></select></label><button type="button" class="btn btn-outline" id="load-curriculum-subjects">Load approved subjects</button></div><div id="curriculum-subject-list" class="curriculum-subject-list"><p class="empty-state">Choose a level and load the approved subject list.</p></div><button type="button" class="btn btn-primary" id="add-curriculum-subjects">Add selected subjects to my school</button><p id="curriculum-feedback" class="records-feedback" role="status"></p><div class="class-subject-assignment"><h3>Assign subjects to classes</h3><p>Subjects assigned to a class are automatically available in Arms A, B and C.</p><label>Select registered class<select id="subject-assignment-class"><option value="">Loading classes…</option></select></label><div id="class-subject-list" class="curriculum-subject-list"><p class="empty-state">Select a class to manage its subjects.</p></div><button type="button" class="btn btn-primary" id="save-class-subjects">Save class subject assignments</button><p id="class-subject-feedback" class="records-feedback" role="status"></p></div>';
+ curriculumPanel.innerHTML='<div class="tool-heading"><div><span class="eyebrow">BENUE STATE SCHOOLS · NERDC CURRICULUM</span><h2>Approved subject catalogue</h2><p>Choose the subjects your school offers. The secondary lists follow the official NERDC approved offerings used by schools in Benue State and can be assigned to JSS or SSS classes.</p><p><a href="https://nerdc.org.ng/Doc/NERDC-approved-subjects-notice.pdf" target="_blank" rel="noopener">View official NERDC approved subject notice ↗</a></p></div></div><div class="curriculum-controls"><label>Curriculum level<select id="curriculum-level"><option value="jss_1_3">Junior Secondary (JSS 1–3)</option><option value="sss_1_3">Senior Secondary (SSS 1–3)</option><option value="primary_1_3">Primary 1–3</option><option value="primary_4_6">Primary 4–6</option></select></label><button type="button" class="btn btn-outline" id="load-curriculum-subjects">Load approved subjects</button></div><div id="curriculum-subject-list" class="curriculum-subject-list"><p class="empty-state">Choose a level and load the approved subject list.</p></div><button type="button" class="btn btn-primary" id="add-curriculum-subjects">Add selected subjects to my school</button><p id="curriculum-feedback" class="records-feedback" role="status"></p><div class="class-subject-assignment"><h3>Assign subjects to classes</h3><p>For SSS classes, select an arm first: A — Science, B — Arts, C — Commercial. Each arm has its own separate subjects. JSS and primary assignments remain class-wide.</p><label>Select registered class<select id="subject-assignment-class"><option value="">Loading classes…</option></select></label><label id="subject-assignment-arm-wrap" hidden>Select SSS arm / department<select id="subject-assignment-arm"><option value="">Choose an arm</option></select></label><div id="class-subject-list" class="curriculum-subject-list"><p class="empty-state">Select a class to manage its subjects.</p></div><button type="button" class="btn btn-primary" id="save-class-subjects">Save class subject assignments</button><p id="class-subject-feedback" class="records-feedback" role="status"></p></div>';
  const lessonColumn=document.querySelector(".lesson-column");if(lessonColumn)lessonColumn.parentNode.insertBefore(curriculumPanel,lessonColumn);
  if(!canManage){curriculumPanel.hidden=true;classForm.hidden=true;subjectForm.hidden=true;if(portalRole==="student")lessonForm.hidden=true;notify("Class and subject setup is managed by school administrators. Teachers can prepare lessons.");}
  classForm.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(classForm));const {data:created,error}=await db.from("classes").insert({school_id:id,name:d.name,level:d.level}).select("id").single();if(error)notify(error.message);else{const arms=await db.from("class_arms").insert(["A","B","C"].map(arm=>({school_id:id,class_id:created.id,arm})));if(arms.error){notify("Class created, but its arms could not be created: "+arms.error.message);}else notify("Class and Arms A, B and C created successfully.");classForm.reset();await refresh();}});
@@ -396,11 +400,88 @@ async function showSchoolDashboard(id,portalRole){
  if(canManage){
   const levelSelect=document.getElementById("curriculum-level"),catalogList=document.getElementById("curriculum-subject-list"),classPicker=document.getElementById("subject-assignment-class"),classSubjectList=document.getElementById("class-subject-list");
   async function loadCatalog(){catalogList.innerHTML='<p class="empty-state">Loading approved subjects…</p>';const {data,error}=await db.from("curriculum_subject_catalog").select("id,name,subject_group,is_optional").eq("education_level",levelSelect.value).order("subject_group").order("name");if(error){catalogList.innerHTML='<p class="records-error">Could not load curriculum subjects: '+escapeHtml(error.message)+'</p>';return;}catalogList.innerHTML=(data||[]).length?'<div class="curriculum-check-grid">'+data.map(s=>'<label class="curriculum-check"><input type="checkbox" value="'+s.id+'" data-name="'+escapeHtml(s.name)+'" data-group="'+escapeHtml(s.subject_group)+'"><span><b>'+escapeHtml(s.name)+'</b><small>'+escapeHtml(s.subject_group)+(s.is_optional?' · Optional':'')+'</small></span></label>').join("")+'</div>':'<p class="empty-state">No subjects listed for this level.</p>';}
-  async function loadAssignmentClasses(){const expectedLevel=levelSelect.value.startsWith("jss_")||levelSelect.value.startsWith("sss_")?"secondary":"primary";const {data,error}=await db.from("classes").select("id,name,level").eq("school_id",id).eq("level",expectedLevel).order("name");if(error){classPicker.innerHTML='<option value="">Could not load classes</option>';return;}classPicker.innerHTML='<option value="">Choose a '+expectedLevel+' class</option>'+(data||[]).map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");classSubjectList.innerHTML='<p class="empty-state">Select a class to manage its subjects.</p>';}
-  async function loadClassSubjectOptions(){const classId=classPicker.value;if(!classId){classSubjectList.innerHTML='<p class="empty-state">Select a class to manage its subjects.</p>';return;}classSubjectList.innerHTML='<p class="empty-state">Loading school subjects…</p>';const [{data:subjects,error:sErr},{data:assigned,error:aErr}]=await Promise.all([db.from("subjects").select("id,name,code").eq("school_id",id).order("name"),db.from("class_subjects").select("subject_id").eq("school_id",id).eq("class_id",classId)]);if(sErr||aErr){classSubjectList.innerHTML='<p class="records-error">Could not load subject assignments: '+escapeHtml((sErr||aErr).message)+'</p>';return;}const selected=new Set((assigned||[]).map(x=>x.subject_id));classSubjectList.innerHTML=(subjects||[]).length?'<div class="curriculum-check-grid">'+subjects.map(s=>'<label class="curriculum-check"><input type="checkbox" value="'+s.id+'" '+(selected.has(s.id)?'checked':'')+'><span><b>'+escapeHtml(s.name)+'</b><small>'+escapeHtml(s.code||"School subject")+'</small></span></label>').join("")+'</div>':'<p class="empty-state">No subjects have been added to this school yet. Select subjects from the NERDC catalogue above first.</p>';}
-  document.getElementById("load-curriculum-subjects").onclick=loadCatalog;levelSelect.onchange=async()=>{await loadCatalog();await loadAssignmentClasses();};classPicker.onchange=loadClassSubjectOptions;loadCatalog();loadAssignmentClasses();
-  document.getElementById("add-curriculum-subjects").onclick=async()=>{const feedback=document.getElementById("curriculum-feedback"),selected=[...catalogList.querySelectorAll('input[type="checkbox"]:checked')];if(!selected.length){feedback.textContent="Select at least one subject first.";return;}const {data:existing,error}=await db.from("subjects").select("name").eq("school_id",id);if(error){feedback.textContent="Could not check existing subjects: "+error.message;return;}const names=new Set((existing||[]).map(x=>x.name.toLowerCase()));const additions=selected.filter(x=>!names.has(x.dataset.name.toLowerCase())).map(x=>({school_id:id,name:x.dataset.name,code:null}));if(!additions.length){feedback.textContent="All selected subjects are already in your school subject list.";return;}const {error:insertError}=await db.from("subjects").insert(additions);if(insertError){feedback.textContent="Could not add subjects: "+insertError.message;return;}feedback.textContent=additions.length+" subject(s) added to your school. You can now assign them to classes.";await loadClassSubjectOptions();};
-  document.getElementById("save-class-subjects").onclick=async()=>{const classId=classPicker.value,feedback=document.getElementById("class-subject-feedback");if(!classId){feedback.textContent="Select a class first.";return;}const selected=[...classSubjectList.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);const {error:deleteError}=await db.from("class_subjects").delete().eq("school_id",id).eq("class_id",classId);if(deleteError){feedback.textContent="Could not update class subjects: "+deleteError.message;return;}if(selected.length){const {error:insertError}=await db.from("class_subjects").insert(selected.map(subject_id=>({school_id:id,class_id:classId,subject_id})));if(insertError){feedback.textContent="Could not save assignments: "+insertError.message;return;}}feedback.textContent=selected.length+" subject(s) assigned. They are now available to all three arms (A, B and C).";};
+  let sssCatalogGroups=[];
+  let assignmentArms=[];
+  const isSssClass=()=>/^sss\s*\d/i.test(classPicker.selectedOptions[0]?.textContent||"");
+  const armDepartment=arm=>({A:"Science",B:"Arts",C:"Commercial"})[arm]||"";
+  function subjectFitsArm(subject,arm){
+    const group=(sssCatalogGroups.find(x=>x.name.toLowerCase()===subject.name.toLowerCase())?.subject_group||"").toLowerCase();
+    if(group==="core")return true;
+    if(arm==="A")return group==="science";
+    if(arm==="B")return ["humanities","religion","languages","arts"].includes(group);
+    if(arm==="C")return group==="business";
+    return false;
+  }
+  async function loadSssGroups(){
+    const {data,error}=await db.from("curriculum_subject_catalog").select("name,subject_group").eq("education_level","sss_1_3");
+    if(error){classSubjectList.innerHTML='<p class="records-error">Could not load SSS department subjects: '+escapeHtml(error.message)+'</p>';return false;}
+    sssCatalogGroups=data||[];return true;
+  }
+  async function loadAssignmentClasses(){
+    const expectedLevel=levelSelect.value.startsWith("jss_")||levelSelect.value.startsWith("sss_")?"secondary":"primary";
+    const {data,error}=await db.from("classes").select("id,name,level").eq("school_id",id).eq("level",expectedLevel).order("name");
+    if(error){classPicker.innerHTML='<option value="">Could not load classes</option>';return;}
+    classPicker.innerHTML='<option value="">Choose a '+expectedLevel+' class</option>'+(data||[]).map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join("");
+    classSubjectList.innerHTML='<p class="empty-state">Select a class to manage its subjects.</p>';
+    const armPicker=document.getElementById("subject-assignment-arm");if(armPicker)armPicker.innerHTML='<option value="">Choose an arm</option>';
+  }
+  async function loadClassSubjectOptions(){
+    const classId=classPicker.value;
+    const armWrap=document.getElementById("subject-assignment-arm-wrap");
+    const armPicker=document.getElementById("subject-assignment-arm");
+    const feedback=document.getElementById("class-subject-feedback");
+    feedback.textContent="";
+    if(!classId){if(armWrap)armWrap.hidden=true;classSubjectList.innerHTML='<p class="empty-state">Select a class to manage its subjects.</p>';return;}
+    if(isSssClass()){
+      if(armWrap)armWrap.hidden=false;
+      if(!armPicker.dataset.loaded){
+        const {data,error}=await db.from("class_arms").select("id,arm").eq("school_id",id).eq("class_id",classId).order("arm");
+        if(error){classSubjectList.innerHTML='<p class="records-error">Could not load SSS arms: '+escapeHtml(error.message)+'</p>';return;}
+        assignmentArms=data||[];armPicker.innerHTML='<option value="">Choose an arm / department</option>'+assignmentArms.map(x=>'<option value="'+x.id+'">Arm '+x.arm+' — '+armDepartment(x.arm)+'</option>').join("");armPicker.dataset.loaded="yes";
+      }
+      classSubjectList.innerHTML='<p class="empty-state">Choose Arm A (Science), Arm B (Arts), or Arm C (Commercial) before selecting subjects.</p>';
+      await loadSssGroups();
+      return;
+    }
+    if(armWrap)armWrap.hidden=true;
+    await renderClassSubjectOptions(classId,null);
+  }
+  async function renderClassSubjectOptions(classId,armId){
+    classSubjectList.innerHTML='<p class="empty-state">Loading school subjects…</p>';
+    const [{data:subjects,error:sErr},{data:assigned,error:aErr}]=await Promise.all([
+      db.from("subjects").select("id,name,code").eq("school_id",id).order("name"),
+      armId?db.from("class_arm_subjects").select("subject_id").eq("school_id",id).eq("class_id",classId).eq("arm_id",armId):db.from("class_subjects").select("subject_id").eq("school_id",id).eq("class_id",classId)
+    ]);
+    if(sErr||aErr){classSubjectList.innerHTML='<p class="records-error">Could not load subject assignments: '+escapeHtml((sErr||aErr).message)+'</p>';return;}
+    let available=subjects||[];
+    if(armId){const arm=assignmentArms.find(x=>x.id===armId)?.arm;available=available.filter(s=>subjectFitsArm(s,arm));}
+    const selected=new Set((assigned||[]).map(x=>x.subject_id));
+    classSubjectList.innerHTML=available.length?'<div class="curriculum-check-grid">'+available.map(s=>'<label class="curriculum-check"><input type="checkbox" value="'+s.id+'" '+(selected.has(s.id)?'checked':'')+'><span><b>'+escapeHtml(s.name)+'</b><small>'+escapeHtml(s.code||"School subject")+'</small></span></label>').join("")+'</div>':'<p class="empty-state">No matching subjects have been added to your school yet. Add the relevant subjects from the approved catalogue above first.</p>';
+  }
+  document.getElementById("load-curriculum-subjects").onclick=loadCatalog;
+  levelSelect.onchange=async()=>{await loadCatalog();await loadAssignmentClasses();};
+  classPicker.onchange=loadClassSubjectOptions;
+  const armAssignmentPicker=document.getElementById("subject-assignment-arm");
+  armAssignmentPicker.onchange=()=>{const classId=classPicker.value,armId=armAssignmentPicker.value;if(classId&&armId)renderClassSubjectOptions(classId,armId);else classSubjectList.innerHTML='<p class="empty-state">Choose an arm / department to view its subjects.</p>';};
+  loadCatalog();loadAssignmentClasses();
+  document.getElementById("add-curriculum-subjects").onclick=async()=>{const feedback=document.getElementById("curriculum-feedback"),selected=[...catalogList.querySelectorAll('input[type="checkbox"]:checked')];if(!selected.length){feedback.textContent="Select at least one subject first.";return;}const {data:existing,error}=await db.from("subjects").select("name").eq("school_id",id);if(error){feedback.textContent="Could not check existing subjects: "+error.message;return;}const names=new Set((existing||[]).map(x=>x.name.toLowerCase()));const additions=selected.filter(x=>!names.has(x.dataset.name.toLowerCase())).map(x=>({school_id:id,name:x.dataset.name,code:null}));if(!additions.length){feedback.textContent="All selected subjects are already in your school subject list.";return;}const {error:insertError}=await db.from("subjects").insert(additions);if(insertError){feedback.textContent="Could not add subjects: "+insertError.message;return;}feedback.textContent=additions.length+" subject(s) added to your school. You can now assign them to the appropriate classes and SSS departments.";await loadClassSubjectOptions();};
+  document.getElementById("save-class-subjects").onclick=async()=>{
+    const classId=classPicker.value,armId=armAssignmentPicker.value,feedback=document.getElementById("class-subject-feedback");
+    if(!classId){feedback.textContent="Select a class first.";return;}
+    const sss=isSssClass();if(sss&&!armId){feedback.textContent="Choose Arm A, B or C before saving SSS subjects.";return;}
+    const selected=[...classSubjectList.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+    if(sss){
+      const {error:deleteError}=await db.from("class_arm_subjects").delete().eq("school_id",id).eq("class_id",classId).eq("arm_id",armId);
+      if(deleteError){feedback.textContent="Could not update this arm's subjects: "+deleteError.message;return;}
+      if(selected.length){const {error:insertError}=await db.from("class_arm_subjects").insert(selected.map(subject_id=>({school_id:id,class_id:classId,arm_id:armId,subject_id})));if(insertError){feedback.textContent="Could not save this arm's subjects: "+insertError.message;return;}}
+      const arm=assignmentArms.find(x=>x.id===armId)?.arm;feedback.textContent="Arm "+arm+" ("+armDepartment(arm)+"): "+selected.length+" subject(s) assigned. Other SSS arms remain unchanged.";
+    }else{
+      const {error:deleteError}=await db.from("class_subjects").delete().eq("school_id",id).eq("class_id",classId);
+      if(deleteError){feedback.textContent="Could not update class subjects: "+deleteError.message;return;}
+      if(selected.length){const {error:insertError}=await db.from("class_subjects").insert(selected.map(subject_id=>({school_id:id,class_id:classId,subject_id})));if(insertError){feedback.textContent="Could not save assignments: "+insertError.message;return;}}
+      feedback.textContent=selected.length+" subject(s) assigned to this class and its three arms.";
+    }
+  };
  }
  const aiLessonButton=document.getElementById("lesson-ai-generate");
   aiLessonButton.addEventListener("click",async()=>{
