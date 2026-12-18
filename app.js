@@ -312,7 +312,7 @@ async function showSchoolDashboard(id,portalRole){
    recordClass=null;recordArm=null;recordSubject=null;
    document.getElementById("records-breadcrumb").textContent="All registered classes";
    const stage=document.getElementById("records-stage");stage.innerHTML='<p class="empty-state">Loading classes…</p>';
-   const {data,error}=await db.from("classes").select("id,name,level,is_active").eq("school_id",id).eq("is_active",true).order("name");
+   const {data,error}=await db.from("classes").select("id,name,level,is_active").eq("school_id",id).order("name");
    if(error){stage.innerHTML='<p class="records-error">Could not load classes: '+escapeHtml(error.message)+'</p>';return;}
    stage.innerHTML=data?.length?'<div class="records-card-grid">'+data.map(c=>'<button type="button" class="records-choice-card record-class-choice" data-id="'+c.id+'"><span class="records-choice-icon">🏫</span><b>'+escapeHtml(c.name)+'</b><small>'+escapeHtml(c.level)+' class</small><span>Open class →</span></button>').join("")+'</div>':'<p class="empty-state">No active classes are registered yet. Add classes in Academic Setup first.</p>';
    stage.querySelectorAll(".record-class-choice").forEach(b=>b.onclick=()=>renderRecordArms(b.dataset.id,data.find(c=>c.id===b.dataset.id)));
