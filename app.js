@@ -413,7 +413,40 @@ async function showSchoolDashboard(id,portalRole){
    if(assignmentError){stage.innerHTML='<p class="records-error">Could not load assigned subjects: '+escapeHtml(assignmentError.message)+'</p>';return;}
    stage.innerHTML='<button type="button" class="btn btn-outline" id="records-back-arms">← Arms</button><h3>'+escapeHtml(recordClass.name)+' · Arm '+arm.arm+'</h3><div class="records-subject-picker"><label>Select subject<select id="records-subject-select"><option value="">Choose a subject to record</option>'+(data||[]).map(s=>'<option value="'+s.id+'">'+escapeHtml(s.name)+'</option>').join("")+'</select></label><label>Term<select id="records-term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label><label>Academic session<input id="records-session" value="2026/2027" maxlength="20"></label><button type="button" class="btn btn-primary" id="records-open-sheet">Open score sheet →</button></div>';
    document.getElementById("records-back-arms").onclick=()=>renderRecordArms(recordClass.id,recordClass);
+   stage.querySelector(".records-subject-picker").insertAdjacentHTML("beforeend",'<button type="button" class="btn btn-outline" id="records-open-result-template">📄 Automatic arm result template</button>');
    document.getElementById("records-open-sheet").onclick=()=>{const select=document.getElementById("records-subject-select");if(!select.value){notify("Please select a subject first.");return;}recordSubject=data.find(s=>s.id===select.value);renderScoreSheet();};
+   document.getElementById("records-open-result-template").onclick=()=>renderArmResultTemplate(data);
+  }
+  async function renderArmResultTemplate(armSubjects){
+   const stage=document.getElementById("records-stage"),term=document.getElementById("records-term").value,session=document.getElementById("records-session").value.trim()||"2026/2027";
+   document.getElementById("records-breadcrumb").textContent=recordClass.name+" / Arm "+recordArm.arm+" / Automatic result template";
+   stage.innerHTML='<p class="empty-state">Compiling individual student results from all subjects in this arm…</p>';
+   const subjectIds=(armSubjects||[]).map(s=>s.id);
+   const [studentResult,scoreResult,gradeResult]=await Promise.all([
+    db.from("student_records").select("id,full_name,admission_number,arm_id,profiles(full_name)").eq("school_id",id).eq("class_id",recordClass.id).eq("arm_id",recordArm.id).eq("is_active",true).order("admission_number"),
+    subjectIds.length?db.from("student_subject_scores").select("student_record_id,subject_id,first_ca,second_ca,project,exam_score,score,total_score,max_score").eq("school_id",id).eq("class_id",recordClass.id).eq("arm_id",recordArm.id).eq("term",term).eq("session_name",session).in("subject_id",subjectIds):Promise.resolve({data:[],error:null}),
+    db.from("school_grading_scales").select("grade,minimum_percentage,maximum_percentage").eq("school_id",id).order("minimum_percentage",{ascending:false})
+   ]);
+   if(studentResult.error||scoreResult.error){stage.innerHTML='<button type="button" class="btn btn-outline" id="result-back-arm">← Arm subjects</button><p class="records-error">Could not compile results: '+escapeHtml(studentResult.error?.message||scoreResult.error?.message)+'</p>';document.getElementById("result-back-arm").onclick=()=>renderRecordSubject(recordArm.id,recordArm);return;}
+   const pupils=studentResult.data||[],scores=scoreResult.data||[];
+   const bands=gradeResult.data?.length?gradeResult.data:[{grade:"A",minimum_percentage:75,maximum_percentage:100},{grade:"B",minimum_percentage:65,maximum_percentage:74.99},{grade:"C",minimum_percentage:55,maximum_percentage:64.99},{grade:"D",minimum_percentage:45,maximum_percentage:54.99},{grade:"E",minimum_percentage:40,maximum_percentage:44.99},{grade:"F",minimum_percentage:0,maximum_percentage:39.99}];
+   const scoreMap=new Map(scores.map(x=>[x.student_record_id+"|"+x.subject_id,x]));
+   const total=x=>x?Number(x.first_ca||0)+Number(x.second_ca||0)+Number(x.project||0)+Number(x.exam_score||0):0;
+   const grade=n=>bands.find(g=>n>=Number(g.minimum_percentage)&&n<=Number(g.maximum_percentage))?.grade||"—";
+   const summaries=pupils.map(p=>{
+    const marks=armSubjects.map(s=>{const v=scoreMap.get(p.id+"|"+s.id);return {subject:s,record:v,total:total(v)};});
+    const entered=marks.filter(m=>m.record),aggregate=entered.reduce((n,m)=>n+m.total,0),max=entered.reduce((n,m)=>n+Number(m.record.max_score||100),0);
+    return {student:p,marks,aggregate,max,average:entered.length?aggregate/entered.length:0,entered:entered.length};
+   });
+   const ranked=[...summaries].sort((a,b)=>b.aggregate-a.aggregate),positions=new Map();let previous=null,rank=0;
+   ranked.forEach((x,i)=>{if(previous===null||x.aggregate<previous)rank=i+1;positions.set(x.student.id,rank);previous=x.aggregate;});
+   const cards=summaries.map(x=>{
+    const name=x.student.full_name||x.student.profiles?.full_name||"Student";
+    return '<article class="individual-result-card"><div class="individual-result-head"><div><span class="eyebrow">STUDENT REPORT</span><h3>'+escapeHtml(name)+'</h3><p>Admission No: '+escapeHtml(x.student.admission_number||"—")+' · '+escapeHtml(recordClass.name)+' · Arm '+escapeHtml(recordArm.arm)+'</p></div><div class="individual-result-rank"><b>#'+(positions.get(x.student.id)||"—")+'</b><small>Position</small></div></div><div class="individual-result-meta"><span>Term: '+escapeHtml(term)+'</span><span>Session: '+escapeHtml(session)+'</span></div><div class="score-sheet-wrap"><table class="individual-result-table"><thead><tr><th>Subject</th><th>1st CA /10</th><th>2nd CA /10</th><th>Project /10</th><th>Exam /70</th><th>Total /100</th><th>Grade</th></tr></thead><tbody>'+x.marks.map(m=>{const v=m.record;return '<tr><td>'+escapeHtml(m.subject.name)+'</td><td>'+(v?.first_ca??"—")+'</td><td>'+(v?.second_ca??"—")+'</td><td>'+(v?.project??"—")+'</td><td>'+(v?.exam_score??"—")+'</td><td>'+(v?m.total.toFixed(2).replace(/\.00$/,""):"—")+'</td><td>'+(v?grade(m.total):"—")+'</td></tr>';}).join("")+'</tbody></table></div><div class="individual-result-summary"><div><small>Aggregate</small><b>'+x.aggregate.toFixed(2).replace(/\.00$/,"")+' / '+x.max+'</b></div><div><small>Average</small><b>'+x.average.toFixed(2)+'%</b></div><div><small>Subjects recorded</small><b>'+x.entered+' / '+armSubjects.length+'</b></div><div><small>Position in arm</small><b>'+(positions.get(x.student.id)||"—")+' of '+pupils.length+'</b></div></div></article>';
+   }).join("");
+   stage.innerHTML='<div class="result-template-toolbar"><button type="button" class="btn btn-outline" id="result-back-arm">← Arm subjects</button><div><span class="eyebrow">AUTOMATIC RESULT TEMPLATE</span><h3>'+escapeHtml(recordClass.name)+' · Arm '+escapeHtml(recordArm.arm)+'</h3><p>'+escapeHtml(term)+' · '+escapeHtml(session)+' · '+armSubjects.length+' assigned subjects</p></div><button type="button" class="btn btn-primary" id="print-arm-results">Print results</button></div>'+(pupils.length?cards:'<p class="empty-state">No active students are registered in this arm yet.</p>');
+   document.getElementById("result-back-arm").onclick=()=>renderRecordSubject(recordArm.id,recordArm);
+   document.getElementById("print-arm-results").onclick=()=>window.print();
   }
   async function renderScoreSheet(){
    const stage=document.getElementById("records-stage"),term=document.getElementById("records-term").value,session=document.getElementById("records-session").value.trim()||"2026/2027";
