@@ -460,7 +460,7 @@ async function showSchoolDashboard(id,portalRole){
   }
   document.getElementById("load-curriculum-subjects").onclick=loadCatalog;
   levelSelect.onchange=async()=>{await loadCatalog();await loadAssignmentClasses();};
-  classPicker.onchange=loadClassSubjectOptions;
+  classPicker.onchange=()=>{armAssignmentPicker.dataset.loaded="";assignmentArms=[];loadClassSubjectOptions();};
   const armAssignmentPicker=document.getElementById("subject-assignment-arm");
   armAssignmentPicker.onchange=()=>{const classId=classPicker.value,armId=armAssignmentPicker.value;if(classId&&armId)renderClassSubjectOptions(classId,armId);else classSubjectList.innerHTML='<p class="empty-state">Choose an arm / department to view its subjects.</p>';};
   loadCatalog();loadAssignmentClasses();
