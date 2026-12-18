@@ -356,7 +356,8 @@ async function showSchoolDashboard(id,portalRole){
     const rows=[...stage.querySelectorAll(".student-score-input")].map(input=>({student_record_id:input.dataset.student,score:Number(input.value||0),max_score:Number(stage.querySelector('.student-max-input[data-student="'+input.dataset.student+'"]').value||100)}));
     const invalid=rows.find(x=>!Number.isFinite(x.score)||!Number.isFinite(x.max_score)||x.score<0||x.max_score<=0||x.score>x.max_score);
     if(invalid){feedback.textContent="Check the scores: each score must be between zero and the maximum score.";btn.disabled=false;btn.textContent="Save scores";return;}
-    const payload=rows.map(x=>({school_id:id,student_record_id:x.student_record_id,class_id:recordClass.id,arm_id:recordArm.id,subject_id:recordSubject.id,term,session_name:session,score:x.score,max_score:x.max_score,recorded_by:(await db.auth.getUser()).data.user?.id||null}));
+    const {data:{user:recordingUser}}=await db.auth.getUser();
+    const payload=rows.map(x=>({school_id:id,student_record_id:x.student_record_id,class_id:recordClass.id,arm_id:recordArm.id,subject_id:recordSubject.id,term,session_name:session,score:x.score,max_score:x.max_score,recorded_by:recordingUser?.id||null}));
     const {error}=await db.from("student_subject_scores").upsert(payload,{onConflict:"student_record_id,subject_id,term,session_name"});
     if(error){feedback.textContent="Scores were not saved: "+error.message;btn.disabled=false;btn.textContent="Save scores";return;}
     feedback.textContent="Scores saved successfully.";notify("Scores saved successfully.");btn.disabled=false;btn.textContent="Save scores";
