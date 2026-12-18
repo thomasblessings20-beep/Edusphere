@@ -532,3 +532,16 @@ body{background:#fff!important;color:#15243b}
 .assign-admin-form .admin-create-feedback:empty{display:none}
 .assign-admin-form .admin-create-feedback.is-error{padding:11px 13px;border:1px solid #efb3b3;border-radius:10px;background:#fff1f1;color:#8b2020}
 .assign-admin-form .admin-create-feedback.is-success{padding:11px 13px;border:1px solid #9ed7b1;border-radius:10px;background:#effaf2;color:#17683a}
+
+
+/* Homepage hero: remove the campus background image and keep a clean, bright surface */
+.edusphere-hero{
+  background:#fff!important;
+  background-image:none!important;
+  min-height:0!important;
+}
+.edusphere-hero .hero-copy .eyebrow{color:#3975c8!important;text-shadow:none!important}
+.edusphere-hero .hero-copy h1{color:#122b4c!important;text-shadow:none!important}
+.edusphere-hero .hero-copy h1 em{color:#2875e8!important}
+.edusphere-hero .hero-copy>p{color:#526780!important;text-shadow:none!important}
+.edusphere-hero .trust-row{color:#64748b!important;text-shadow:none!important}
