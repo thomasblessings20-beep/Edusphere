@@ -4,6 +4,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:w
 const modal=document.getElementById("modal"),content=document.getElementById("modal-content"),toast=document.getElementById("toast");
 document.getElementById("year").textContent=new Date().getFullYear();
 let currentMemberships=[];
+let selectedLoginSchoolId=null;
 function notify(message){toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),3600)}
 async function functionFailureMessage(error,fallback){
  try{
@@ -104,6 +105,7 @@ function showForm(mode){
  <p class="switch-text">Already registered? <button class="text-button" data-action="developer">Sign in</button></p>`:
  `<h2 id="modal-title">${developer?"Developer sign in":"Welcome back"}</h2><p class="sub">${developer?"Sign in with the authorised EduSphere Super Admin account.":"Sign in to your EduSphere workspace."}</p><form id="login-form">
  <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="Your registered email" ${developer?'value="reeceaondowase@gmail.com"':''}></label>
+ ${!developer?'<label class="field"><span>Select your school</span><select name="school_id" required><option value="">Loading registered schools…</option></select><small class="field-hint">Choose the school you want to sign in to.</small></label>':''}
  <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
  <button class="btn btn-primary" type="submit">Sign in securely →</button></form>`;
  content.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>showForm(b.dataset.action)));
@@ -119,6 +121,16 @@ function showForm(mode){
  }
  const form=content.querySelector("form");
  attachLocationSelectors(form);
+ if(!developer&&!register&&!developerRegister){
+  const schoolSelect=form.querySelector('[name="school_id"]');
+  db.from("schools").select("id,name,city,state,status").in("status",["active","pending"]).order("name").then(({data,error})=>{
+   if(error){schoolSelect.innerHTML='<option value="">Could not load schools — refresh and try again</option>';schoolSelect.disabled=true;notify("Could not load the school directory: "+error.message);return;}
+   const schools=data||[];
+   schoolSelect.innerHTML='<option value="">Choose your school</option>'+schools.map(s=>'<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.name)+((s.city||s.state)?' — '+escapeHtml([s.city,s.state].filter(Boolean).join(", ")):"")+(s.status==="pending"?" (Awaiting approval)":"")+'</option>').join("");
+   schoolSelect.disabled=false;
+   if(!schools.length){schoolSelect.innerHTML='<option value="">No schools are currently available</option>';schoolSelect.disabled=true;}
+  });
+ }
  form.addEventListener("submit",async e=>{
   e.preventDefault();
   const button=form.querySelector('button[type="submit"]');
@@ -147,6 +159,7 @@ function showForm(mode){
     if(auth.session){await provisionSchool();await loadWorkspace();}
     else{content.innerHTML='<h2>Check your email</h2><p class="sub">EduSphere has created your account request. Open the confirmation link sent to your email, then return here and sign in to finish setting up your school.</p><button class="btn btn-primary" data-action="login">Continue to sign in</button>';content.querySelector('[data-action="login"]').onclick=()=>showForm("login");}
    }else{
+    selectedLoginSchoolId=developer?null:data.school_id;
     const {data:auth,error}=await db.auth.signInWithPassword({email:data.email,password:data.password});if(error)throw error;
     if(developer){
      const claim=await db.functions.invoke("claim-first-developer");
@@ -202,7 +215,19 @@ async function loadWorkspace(){
  const {data:{user}}=await db.auth.getUser();if(!user)return;
  const developerResult=await db.functions.invoke("platform-console",{body:{action:"list_schools"}});if(!developerResult.error&&developerResult.data?.schools){await renderDeveloperDashboard(developerResult.data.schools,user);return;}
  const {data:members,error}=await db.from("school_memberships").select("role,school_id,is_active,schools(id,name,status)").eq("user_id",user.id).eq("is_active",true);
- if(error)throw error;currentMemberships=members||[];
+ if(error)throw error;
+ currentMemberships=members||[];
+ if(selectedLoginSchoolId){
+  currentMemberships=currentMemberships.filter(m=>m.school_id===selectedLoginSchoolId);
+  if(!currentMemberships.length){
+   const {data:chosen}=await db.from("schools").select("name").eq("id",selectedLoginSchoolId).maybeSingle();
+   const schoolName=chosen?.name||"the selected school";
+   closeModal();
+   document.querySelector("main").innerHTML='<section class="workspace"><div class="workspace-note"><h2>School access not assigned</h2><p>Your login was successful, but this account is not assigned to '+escapeHtml(schoolName)+'. Please select the school linked to your account.</p><button class="btn btn-primary" id="choose-school-again">Sign out and choose another school</button></div></section>';
+   document.getElementById("choose-school-again").onclick=async()=>{selectedLoginSchoolId=null;await db.auth.signOut();location.reload();};
+   return;
+  }
+ }
  closeModal();
  if(!currentMemberships.length){content.innerHTML='<h2>Account awaiting access</h2><p class="sub">Your account is signed in, but it is not yet connected to a school. Ask your school administrator for an invitation.</p>';modal.hidden=false;return;}
  const name=user.user_metadata?.full_name||user.email;
