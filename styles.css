@@ -545,3 +545,31 @@ body{background:#fff!important;color:#15243b}
 .edusphere-hero .hero-copy h1 em{color:#2875e8!important}
 .edusphere-hero .hero-copy>p{color:#526780!important;text-shadow:none!important}
 .edusphere-hero .trust-row{color:#64748b!important;text-shadow:none!important}
+
+
+/* School administrator record-keeping workspace */
+.records-panel{margin:22px 0;padding:clamp(16px,3vw,28px);border:1px solid #dce7f5;border-radius:22px;background:#f7faff}
+.records-panel[hidden]{display:none!important}
+.records-heading,.score-sheet-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.records-heading h2,.score-sheet-heading h3{margin:5px 0;color:#17375d}
+.records-heading p,.score-sheet-heading p{margin:4px 0;color:#64748b}
+.records-breadcrumb{padding:11px 14px;margin-bottom:18px;border-radius:12px;background:#eaf2ff;color:#245b9b;font-weight:700}
+.records-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:18px 0}
+.records-choice-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:140px;padding:18px;border:1px solid #d7e3f2;border-radius:16px;background:#fff;color:#1d3554;text-align:left;cursor:pointer}
+.records-choice-card:hover{border-color:#2875e8;box-shadow:0 8px 22px #174b8a16;transform:translateY(-1px)}
+.records-choice-card small{color:#64748b}
+.records-choice-card>span:last-child{margin-top:auto;color:#246bd0;font-weight:700}
+.records-choice-icon{font-size:26px}
+.records-subject-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end;gap:14px;padding:18px;border-radius:16px;background:#fff;border:1px solid #e1eaf5}
+.records-subject-picker label{display:grid;gap:7px;color:#334b68;font-weight:600}
+.records-subject-picker select,.records-subject-picker input{width:100%;min-height:44px;padding:10px;border:1px solid #cbd8e8;border-radius:10px;background:#fff;color:#18314e}
+.score-sheet-wrap{overflow-x:auto;margin:16px 0;border:1px solid #dce5f0;border-radius:14px;background:#fff}
+.score-sheet{width:100%;border-collapse:collapse;min-width:600px}
+.score-sheet th,.score-sheet td{padding:11px 12px;border-bottom:1px solid #e8eef6;text-align:left}
+.score-sheet th{background:#edf4fd;color:#23466f}
+.score-sheet input{width:95px;min-height:38px;padding:7px;border:1px solid #cbd8e8;border-radius:8px}
+.records-unassigned{margin:18px 0;padding:14px;border:1px solid #f2d8a6;border-radius:14px;background:#fffaf0}
+.records-student-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f3e6ca}
+.records-error{padding:14px;border-radius:12px;background:#fff0f0;color:#9b2525}
+.records-feedback{margin-top:12px;font-weight:700;color:#17683a}
+@media(max-width:600px){.records-heading{display:block}.records-heading button{margin-top:10px}.records-student-row{align-items:flex-start;flex-direction:column}.score-sheet-heading{display:block}}
