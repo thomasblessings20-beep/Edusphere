@@ -17,6 +17,31 @@ async function functionFailureMessage(error,fallback){
  }catch(_){}
  return error?.message||fallback||"The request could not be completed. Please try again.";
 }
+
+async function loadAdmissionOcrLibraries(){
+ if(!window.Tesseract) await new Promise((ok,bad)=>{const x=document.createElement("script");x.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";x.onload=ok;x.onerror=()=>bad(new Error("Text reader could not load. Check your internet connection."));document.head.appendChild(x);});
+ if(!window.pdfjsLib){await new Promise((ok,bad)=>{const x=document.createElement("script");x.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";x.onload=ok;x.onerror=()=>bad(new Error("PDF reader could not load."));document.head.appendChild(x);});window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
+}
+async function extractAdmissionText(file,onProgress=()=>{}){
+ await loadAdmissionOcrLibraries();const parts=[];
+ if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
+  const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,limit=Math.min(pdf.numPages,8);
+  for(let n=1;n<=limit;n++){const page=await pdf.getPage(n),content=await page.getTextContent(),embedded=content.items.map(x=>x.str).join(" ").trim();if(embedded.length>40){parts.push(embedded);onProgress(Math.round(n/limit*100));continue;}const v=page.getViewport({scale:1.6}),canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");canvas.width=v.width;canvas.height=v.height;await page.render({canvasContext:ctx,viewport:v}).promise;const r=await window.Tesseract.recognize(canvas,"eng",{logger:m=>{if(m.status==="recognizing text")onProgress(Math.round(((n-1)+(m.progress||0))/limit*100));}});parts.push(r.data.text||"");}
+ }else if(file.type.startsWith("image/")){const r=await window.Tesseract.recognize(file,"eng",{logger:m=>{if(m.status==="recognizing text")onProgress(Math.round((m.progress||0)*100));}});parts.push(r.data.text||"");}else throw new Error("Choose a PDF or image file.");
+ return parts.join("\n");
+}
+function extractAdmissionNames(text){
+ const out=[],skip=["name","full name","student name","admission","admission form","registration","date","date of birth","dob","gender","sex","class","arm","s/no","serial number","guardian","parent","phone","address","school","signature","passport","photograph","student list","list of students"];
+ for(const raw of String(text||"").split(/\r?\n/)){const v=raw.replace(/^\s*\d+[.)-]?\s*/,"").trim().replace(/\s{2,}/g," ");if(v.length<5||v.length>90||skip.includes(v.toLowerCase())||/\d{3,}/.test(v)||!/^[a-zA-Z][a-zA-Z .,'-]+$/.test(v))continue;if(!out.some(x=>x.toLowerCase()===v.toLowerCase()))out.push(v.toUpperCase());}
+ return out.slice(0,500);
+}
+function admissionFieldValue(text,labels){
+ const lines=String(text||"").split(/\r?\n/);for(const label of labels){const line=lines.find(x=>x.trim().toLowerCase().startsWith(label.toLowerCase()+":"));if(line)return line.trim().slice(label.length+1).trim();}return "";
+}
+function fillPermanentAdmissionFromText(text,form){
+ const name=admissionFieldValue(text,["student full name","full name","student name","name"]),dob=admissionFieldValue(text,["date of birth","dob"]),gender=admissionFieldValue(text,["gender","sex"]),guardian=admissionFieldValue(text,["guardian name","parent name"]),phone=admissionFieldValue(text,["guardian phone","parent phone","phone number","phone"]);
+ if(name)form.elements.full_name.value=name.toUpperCase();if(/^\d{4}-\d{2}-\d{2}$/.test(dob))form.elements.date_of_birth.value=dob;if(/female/i.test(gender))form.elements.gender.value="Female";else if(/male/i.test(gender))form.elements.gender.value="Male";if(guardian)form.elements.guardian_name.value=guardian;if(phone)form.elements.guardian_phone.value=phone.replace(/[^+\d]/g,"");
+}
 function closeModal(){modal.hidden=true}
 let nigeriaLocationsPromise=null;
 
