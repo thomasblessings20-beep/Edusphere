@@ -26,7 +26,7 @@ async function extractAdmissionText(file,onProgress=()=>{}){
  await loadAdmissionOcrLibraries();const parts=[];
  if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
   const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,limit=Math.min(pdf.numPages,8);
-  for(let n=1;n<=limit;n++){const page=await pdf.getPage(n),content=await page.getTextContent(),embedded=content.items.map(x=>x.str).join(" ").trim();if(embedded.length>40){parts.push(embedded);onProgress(Math.round(n/limit*100));continue;}const v=page.getViewport({scale:1.6}),canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");canvas.width=v.width;canvas.height=v.height;await page.render({canvasContext:ctx,viewport:v}).promise;const r=await window.Tesseract.recognize(canvas,"eng",{logger:m=>{if(m.status==="recognizing text")onProgress(Math.round(((n-1)+(m.progress||0))/limit*100));}});parts.push(r.data.text||"");}
+  for(let n=1;n<=limit;n++){const page=await pdf.getPage(n),content=await page.getTextContent(),lineMap=new Map();for(const item of content.items){const y=Math.round(item.transform?.[5]||0);lineMap.set(y,(lineMap.get(y)||"")+" "+item.str);}const embedded=[...lineMap.entries()].sort((a,b)=>b[0]-a[0]).map(x=>x[1].trim()).join("\n").trim();if(embedded.length>40){parts.push(embedded);onProgress(Math.round(n/limit*100));continue;}const v=page.getViewport({scale:1.6}),canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");canvas.width=v.width;canvas.height=v.height;await page.render({canvasContext:ctx,viewport:v}).promise;const r=await window.Tesseract.recognize(canvas,"eng",{logger:m=>{if(m.status==="recognizing text")onProgress(Math.round(((n-1)+(m.progress||0))/limit*100));}});parts.push(r.data.text||"");}
  }else if(file.type.startsWith("image/")){const r=await window.Tesseract.recognize(file,"eng",{logger:m=>{if(m.status==="recognizing text")onProgress(Math.round((m.progress||0)*100));}});parts.push(r.data.text||"");}else throw new Error("Choose a PDF or image file.");
  return parts.join("\n");
 }
@@ -36,7 +36,7 @@ function extractAdmissionNames(text){
  return out.slice(0,500);
 }
 function admissionFieldValue(text,labels){
- const lines=String(text||"").split(/\r?\n/);for(const label of labels){const line=lines.find(x=>x.trim().toLowerCase().startsWith(label.toLowerCase()+":"));if(line)return line.trim().slice(label.length+1).trim();}return "";
+ const lines=String(text||"").split(/\r?\n/);for(const label of labels){const line=lines.find(x=>x.trim().toLowerCase().startsWith(label.toLowerCase()));if(line){const cut=line.indexOf(":");if(cut>=0)return line.slice(cut+1).trim();const dash=line.indexOf("-");if(dash>=0)return line.slice(dash+1).trim();}}return "";
 }
 function fillPermanentAdmissionFromText(text,form){
  const name=admissionFieldValue(text,["student full name","full name","student name","name"]),dob=admissionFieldValue(text,["date of birth","dob"]),gender=admissionFieldValue(text,["gender","sex"]),guardian=admissionFieldValue(text,["guardian name","parent name"]),phone=admissionFieldValue(text,["guardian phone","parent phone","phone number","phone"]);
