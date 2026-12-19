@@ -645,3 +645,10 @@ body{background:#fff!important;color:#15243b}
 .academic-tab-panel .data-row{border:1px solid #e9eef5;border-radius:10px;padding:12px}
 .academic-tab-panel .admin-controls,.academic-tab-panel .exam-centre{margin-top:8px}
 @media(max-width:700px){.academic-admin-tabs{display:grid;grid-template-columns:1fr 1fr}.academic-tab{padding:11px 8px;font-size:11px}.academic-tab-panel.active{grid-template-columns:minmax(0,1fr)}}
+
+.admission-upload-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px;margin:12px 0 16px;border:1px solid #dbe6f3;border-radius:13px;background:#f5f9ff}
+.admission-upload-tools>b{width:100%;color:#173b68;font-size:14px}
+.admission-upload-tools label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.admission-upload-tools small{width:100%;color:#64748b;line-height:1.5}
+.admission-upload-tools .records-feedback{width:100%;margin:0;color:#17518b;font-size:13px}
+.admission-document-preview{width:100%;padding:10px;border-radius:9px;background:#fff;color:#52647a;font-size:12px}
