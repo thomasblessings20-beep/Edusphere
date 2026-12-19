@@ -652,3 +652,60 @@ body{background:#fff!important;color:#15243b}
 .admission-upload-tools small{width:100%;color:#64748b;line-height:1.5}
 .admission-upload-tools .records-feedback{width:100%;margin:0;color:#17518b;font-size:13px}
 .admission-document-preview{width:100%;padding:10px;border-radius:9px;background:#fff;color:#52647a;font-size:12px}
+
+
+/* Premium monochrome student report card */
+.report-card-bw{background:#fff!important;color:#111!important;border:1.5px solid #111!important;border-radius:2px!important;box-shadow:none!important;padding:22px!important;margin:0 0 24px!important;font-family:Arial,Helvetica,sans-serif!important;break-after:page;page-break-after:always}
+.report-school-heading{display:grid;grid-template-columns:66px 1fr 94px;gap:14px;align-items:center;border-bottom:3px double #111;padding:0 0 13px;margin-bottom:10px;text-align:center}
+.report-school-monogram{width:58px;height:58px;border:2px solid #111;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;letter-spacing:1px}
+.report-school-identity h1{font-family:Georgia,serif;font-size:24px;line-height:1.15;letter-spacing:1.2px;margin:0 0 4px;text-transform:uppercase}
+.report-school-identity p{font-size:11px;font-weight:600;margin:0 0 3px}
+.report-school-identity small{font-size:9px}
+.report-school-identity h2{font-size:14px;letter-spacing:2px;margin:8px 0 0;text-decoration:underline;text-underline-offset:4px}
+.report-passport{width:88px;height:104px;border:1px solid #111;display:grid;place-items:center;overflow:hidden;font-size:9px;font-weight:700;text-align:center;letter-spacing:1px}
+.report-passport img{width:100%;height:100%;object-fit:cover;display:block}
+.report-session-strip{display:flex;justify-content:space-between;gap:12px;border:1px solid #111;padding:7px 10px;font-size:10px;letter-spacing:.6px}
+.report-student-details{display:grid;grid-template-columns:2fr 1.25fr 1.2fr .8fr;gap:0;border:1px solid #111;border-top:0;margin-bottom:13px}
+.report-student-details>div{min-height:48px;padding:7px 9px;border-right:1px solid #111;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.report-student-details>div:last-child{border-right:0}
+.report-student-details small,.report-academic-summary small{font-size:8px;font-weight:700;letter-spacing:.7px}
+.report-student-details b{font-size:11px;text-transform:uppercase}
+.report-section-title{font-size:10px;letter-spacing:1px;background:#eee!important;color:#111!important;border:1px solid #111;padding:6px 9px;margin:12px 0 0!important}
+.report-academic-table{width:100%;min-width:0!important;border:1px solid #111;border-top:0;border-collapse:collapse}
+.report-academic-table th,.report-academic-table td{border:1px solid #777!important;color:#111!important;padding:5px 6px!important;text-align:center;font-size:9px!important}
+.report-academic-table th{background:#e9e9e9!important;font-size:8px!important;letter-spacing:.3px}
+.report-academic-table .subject-name{text-align:left;font-weight:600}
+.report-academic-table .subject-total{font-weight:800}
+.report-academic-summary{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #111;border-top:0}
+.report-academic-summary>div{padding:8px 10px;display:flex;flex-direction:column;gap:5px;border-right:1px solid #111}
+.report-academic-summary>div:last-child{border-right:0}
+.report-academic-summary b{font-size:13px}
+.report-assessment-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.report-assessment-table th,.report-assessment-table td{border:1px solid #555;padding:5px 6px;text-align:center;font-size:9px;color:#111}
+.report-assessment-table thead th{background:#eee;font-size:8px}
+.report-assessment-table th:first-child,.report-assessment-table td:first-child{text-align:left;width:36%;font-weight:600}
+.report-assessment-table th small{font-size:7px;font-weight:400}
+.report-assessment-table .rating-cell{height:21px}
+.report-attendance-table th:first-child{width:25%}
+.report-attendance-table .write-in-cell{height:27px}
+.report-rating-key{font-size:8px;margin:6px 0 10px}
+.report-comments{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.report-comments>div{font-size:9px;display:flex;flex-direction:column;gap:7px}
+.report-comments span{height:25px;border-bottom:1px dotted #444}
+.report-signatures{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:17px}
+.report-signatures>div{font-size:8px;font-weight:700;display:flex;flex-direction:column;gap:7px}
+.report-signatures span{height:22px;border-bottom:1px solid #111}
+.report-next-term{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #111;margin-top:14px;padding-top:8px;font-size:8px;font-weight:600}
+@media(max-width:650px){.report-card-bw{padding:12px!important}.report-school-heading{grid-template-columns:44px 1fr 68px;gap:7px}.report-school-monogram{width:40px;height:40px;font-size:10px}.report-school-identity h1{font-size:15px}.report-school-identity h2{font-size:10px}.report-passport{width:65px;height:78px}.report-student-details{grid-template-columns:1fr 1fr}.report-student-details>div:nth-child(2){border-right:0}.report-student-details>div:nth-child(-n+2){border-bottom:1px solid #111}.report-academic-table th,.report-academic-table td{font-size:8px!important;padding:4px 3px!important}.report-next-term{flex-direction:column}.report-assessment-table th,.report-assessment-table td{padding:4px 2px;font-size:8px}}
+@media print{
+ @page{size:A4 landscape;margin:9mm}
+ body *{visibility:hidden!important}
+ #records-panel,#records-panel *{visibility:visible!important}
+ #records-panel{position:absolute;inset:0;width:100%;background:#fff!important}
+ .result-template-toolbar{display:none!important}
+ .individual-result-card.report-card-bw{display:block!important;width:100%;margin:0!important;padding:8mm!important;border:1.2px solid #111!important;box-shadow:none!important;break-after:page;page-break-after:always;break-inside:avoid}
+ .report-card-bw:last-child{break-after:auto;page-break-after:auto}
+ .report-school-heading,.report-session-strip,.report-section-title,.report-academic-table th,.report-assessment-table thead th,.report-academic-summary{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .score-sheet-wrap{overflow:visible!important}
+ .report-academic-table{min-width:0!important}
+}
