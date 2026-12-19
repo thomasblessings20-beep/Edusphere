@@ -528,8 +528,8 @@ async function showSchoolDashboard(id,portalRole){
  classTab.append(classForm,classListBox);
  subjectTab.append(subjectForm,curriculumPanel,subjectListBox);
  lessonsTab.append(lessonForm,lessonList);
- const adminControls=document.getElementById("admin-controls"),examCentre=document.getElementById("exam-centre");
- if(adminControls)adminTab.append(adminControls);if(examCentre)adminTab.append(examCentre);
+ const adminTabControls=document.getElementById("admin-controls"),adminTabExams=document.getElementById("exam-centre");
+ if(adminTabControls)adminTab.append(adminTabControls);if(adminTabExams)adminTab.append(adminTabExams);
  academicPanels.append(classTab,subjectTab,lessonsTab,adminTab);
  const schoolTools=document.getElementById("school-lessons");
  const oldToolHeading=schoolTools.querySelector(".tool-heading");
