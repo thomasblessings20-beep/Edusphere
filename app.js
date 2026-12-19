@@ -310,7 +310,7 @@ async function showSchoolDashboard(id,portalRole){
   const admissionPanel=document.createElement("section");admissionPanel.id="admissions-panel";admissionPanel.className="records-panel admissions-panel";admissionPanel.hidden=true;
   admissionPanel.innerHTML='<div class="records-heading"><div><span class="eyebrow">STUDENT ENROLMENT</span><h2>Admissions</h2><p>Choose a class and arm, then register learners temporarily in bulk or complete permanent admission individually.</p></div><button type="button" class="btn btn-outline" id="admissions-back-dashboard">Back to dashboard</button></div><div id="admissions-breadcrumb" class="records-breadcrumb">All registered classes</div><div id="admissions-stage" class="records-stage"><p class="empty-state">Loading classes…</p></div>';
   document.querySelector(".workspace").insertBefore(admissionPanel,document.querySelector(".school-tools"));
-  const hideDashboardSections=view=>{const hidden=!!view;document.querySelector(".school-tools").hidden=hidden;document.querySelector(".admin-controls").hidden=hidden;document.querySelector(".exam-centre").hidden=hidden;document.querySelector(".lesson-jump").hidden=hidden;const note=document.querySelector(".workspace-note");if(note)note.hidden=hidden;recordPanel.hidden=view!=="records";admissionPanel.hidden=view!=="admissions";};
+  const hideDashboardSections=view=>{const hidden=!!view;document.querySelector(".school-tools").hidden=hidden;document.querySelector(".lesson-jump").hidden=hidden;const note=document.querySelector(".workspace-note");if(note)note.hidden=hidden;recordPanel.hidden=view!=="records";admissionPanel.hidden=view!=="admissions";};
   let admissionClass=null,admissionArm=null;
   recordButton.onclick=()=>{hideDashboardSections("records");renderRecordClasses();};
   document.getElementById("records-back-dashboard").onclick=()=>hideDashboardSections(null);
@@ -515,6 +515,33 @@ async function showSchoolDashboard(id,portalRole){
  const curriculumPanel=document.createElement("section");curriculumPanel.className="curriculum-admin-panel";curriculumPanel.id="curriculum-admin-panel";
  curriculumPanel.innerHTML='<div class="tool-heading"><div><span class="eyebrow">BENUE STATE SCHOOLS · NERDC CURRICULUM</span><h2>Approved subject catalogue</h2><p>Choose the subjects your school offers. The secondary lists follow the official NERDC approved offerings used by schools in Benue State and can be assigned to JSS or SSS classes.</p><p><a href="https://nerdc.org.ng/Doc/NERDC-approved-subjects-notice.pdf" target="_blank" rel="noopener">View official NERDC approved subject notice ↗</a></p></div></div><div class="curriculum-controls"><label>Curriculum level<select id="curriculum-level"><option value="jss_1_3">Junior Secondary (JSS 1–3)</option><option value="sss_1_3">Senior Secondary (SSS 1–3)</option><option value="primary_1_3">Primary 1–3</option><option value="primary_4_6">Primary 4–6</option></select></label><button type="button" class="btn btn-outline" id="load-curriculum-subjects">Load approved subjects</button></div><div id="curriculum-subject-list" class="curriculum-subject-list"><p class="empty-state">Choose a level and load the approved subject list.</p></div><button type="button" class="btn btn-primary" id="add-curriculum-subjects">Add selected subjects to my school</button><p id="curriculum-feedback" class="records-feedback" role="status"></p><div class="class-subject-assignment"><h3>Assign subjects to classes</h3><p>For SSS classes, select an arm first: A — Science, B — Arts, C — Commercial. Each arm has its own separate subjects. JSS and primary assignments remain class-wide.</p><label>Select registered class<select id="subject-assignment-class"><option value="">Loading classes…</option></select></label><label id="subject-assignment-arm-wrap" hidden>Select SSS arm / department<select id="subject-assignment-arm"><option value="">Choose an arm</option></select></label><div id="class-subject-list" class="curriculum-subject-list"><p class="empty-state">Select a class to manage its subjects.</p></div><button type="button" class="btn btn-primary" id="save-class-subjects">Save class subject assignments</button><p id="class-subject-feedback" class="records-feedback" role="status"></p></div>';
  const lessonColumn=document.querySelector(".lesson-column");if(lessonColumn)lessonColumn.parentNode.insertBefore(curriculumPanel,lessonColumn);
+ const academicTabs=document.createElement("nav");academicTabs.className="academic-admin-tabs";academicTabs.setAttribute("aria-label","School administration sections");
+ academicTabs.innerHTML='<button type="button" class="academic-tab active" data-tab="classes">🏫 Registered Classes</button><button type="button" class="academic-tab" data-tab="subjects">📚 Registered Subjects</button><button type="button" class="academic-tab" data-tab="lessons">📝 Lessons & Notes</button><button type="button" class="academic-tab" data-tab="administration">⚙️ Administration</button>';
+ const academicPanels=document.createElement("div");academicPanels.className="academic-admin-panels";
+ const classTab=document.createElement("section");classTab.className="academic-tab-panel active";classTab.dataset.panel="classes";
+ const subjectTab=document.createElement("section");subjectTab.className="academic-tab-panel";subjectTab.dataset.panel="subjects";
+ const lessonsTab=document.createElement("section");lessonsTab.className="academic-tab-panel";lessonsTab.dataset.panel="lessons";
+ const adminTab=document.createElement("section");adminTab.className="academic-tab-panel";adminTab.dataset.panel="administration";
+ const classList=document.getElementById("class-list"),subjectList=document.getElementById("subject-list"),lessonList=document.getElementById("lesson-list");
+ const classListBox=document.createElement("div");classListBox.className="tool-list";classListBox.innerHTML="<h3>All registered classes</h3>";classListBox.append(classList);
+ const subjectListBox=document.createElement("div");subjectListBox.className="tool-list";subjectListBox.innerHTML="<h3>All registered subjects</h3>";subjectListBox.append(subjectList);
+ classTab.append(classForm,classListBox);
+ subjectTab.append(subjectForm,curriculumPanel,subjectListBox);
+ lessonsTab.append(lessonForm,lessonList);
+ const adminControls=document.getElementById("admin-controls"),examCentre=document.getElementById("exam-centre");
+ if(adminControls)adminTab.append(adminControls);if(examCentre)adminTab.append(examCentre);
+ academicPanels.append(classTab,subjectTab,lessonsTab,adminTab);
+ const schoolTools=document.getElementById("school-lessons");
+ const oldToolHeading=schoolTools.querySelector(".tool-heading");
+ if(oldToolHeading)oldToolHeading.insertAdjacentElement("afterend",academicTabs);
+ academicTabs.insertAdjacentElement("afterend",academicPanels);
+ const oldSetup=schoolTools.querySelector(":scope > .tool-columns");if(oldSetup)oldSetup.hidden=true;
+ const oldLessonColumn=schoolTools.querySelector(":scope > .lesson-column");if(oldLessonColumn)oldLessonColumn.hidden=true;
+ academicTabs.querySelectorAll(".academic-tab").forEach(tab=>tab.addEventListener("click",()=>{
+  academicTabs.querySelectorAll(".academic-tab").forEach(x=>x.classList.toggle("active",x===tab));
+  academicPanels.querySelectorAll(".academic-tab-panel").forEach(x=>x.classList.toggle("active",x.dataset.panel===tab.dataset.tab));
+ }));
+
  if(!canManage){curriculumPanel.hidden=true;classForm.hidden=true;subjectForm.hidden=true;if(portalRole==="student")lessonForm.hidden=true;notify("Class and subject setup is managed by school administrators. Teachers can prepare lessons.");}
  classForm.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(classForm));const {data:created,error}=await db.from("classes").insert({school_id:id,name:d.name,level:d.level}).select("id").single();if(error)notify(error.message);else{const arms=await db.from("class_arms").insert(["A","B","C"].map(arm=>({school_id:id,class_id:created.id,arm})));if(arms.error){notify("Class created, but its arms could not be created: "+arms.error.message);}else notify("Class and Arms A, B and C created successfully.");classForm.reset();await refresh();}});
  subjectForm.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(subjectForm));const {error}=await db.from("subjects").insert({school_id:id,name:d.name,code:d.code||null});if(error)notify(error.message);else{subjectForm.reset();notify("Subject saved successfully.");await refresh();}});
