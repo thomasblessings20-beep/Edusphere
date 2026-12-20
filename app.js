@@ -836,6 +836,37 @@ async function showSchoolDashboard(id,portalRole){
   ff.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(ff)),u=(await db.auth.getUser()).data.user;const r=await db.from("class_form_teachers").upsert({school_id:id,class_id:d.class_id,teacher_user_id:d.teacher_user_id,assigned_by:u.id},{onConflict:"school_id,class_id"});document.getElementById("assign-form-feedback").textContent=r.error?r.error.message:"Form teacher assigned successfully.";};
   sf.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(sf)),u=(await db.auth.getUser()).data.user;const r=await db.from("teacher_subject_assignments").insert({school_id:id,class_id:d.class_id,arm_id:d.arm_id||null,subject_id:d.subject_id,teacher_user_id:d.teacher_user_id,assigned_by:u.id});document.getElementById("assign-subject-feedback").textContent=r.error?r.error.message:"Subject teacher assigned successfully.";};
  }
+
+ if(canManage){
+  staffWorkspace=document.createElement("section");staffWorkspace.className="edu-module-page";staffWorkspace.hidden=true;
+  staffWorkspace.innerHTML="<div class='edu-module-heading'><span class='eyebrow'>PEOPLE & ACCESS</span><h2>Staff management</h2><p>Register staff, review existing accounts, manage access and assign responsibilities.</p></div><section class='edu-staff-directory'><div class='edu-staff-directory-head'><div><h3>Existing staff</h3><p>Login email and current role are shown here. Existing passwords are never retrievable; set a new password when needed.</p></div><button type='button' class='btn btn-outline' id='edu-staff-refresh'>Refresh list</button></div><div id='edu-staff-directory-list'><p class='empty-state'>Loading staff accounts…</p></div></section>";
+  document.querySelector(".workspace").appendChild(staffWorkspace);
+  const staffArticle=document.getElementById("admin-staff-list")?.closest(".admin-control-panel");
+  const createArticle=document.querySelector(".edu-account-creation");
+  const assignArticle=document.querySelector(".edu-assignment-panel");
+  if(staffArticle)staffWorkspace.appendChild(staffArticle);
+  if(createArticle)staffWorkspace.appendChild(createArticle);
+  if(assignArticle)staffWorkspace.appendChild(assignArticle);
+  async function loadStaffDirectory(){
+   const box=document.getElementById("edu-staff-directory-list");box.innerHTML="<p class='empty-state'>Loading staff accounts…</p>";
+   const result=await db.functions.invoke("platform-console",{body:{action:"list_school_staff",school_id:id}});
+   if(result.error||result.data?.error){box.innerHTML="<p class='records-error'>"+escapeHtml(result.error?.message||result.data.error)+"</p>";return;}
+   const rows=result.data?.staff||[];
+   if(!rows.length){box.innerHTML="<p class='empty-state'>No staff accounts have been registered yet.</p>";return;}
+   const classResult=await db.from("classes").select("id,name").eq("school_id",id).eq("is_active",true).order("name");
+   const options=(classResult.data||[]).map(x=>"<option value='"+x.id+"'>"+escapeHtml(x.name)+"</option>").join("");
+   box.innerHTML=rows.map(x=>"<article class='edu-staff-row' data-user='"+x.user_id+"'><div class='edu-staff-main'><b>"+escapeHtml(x.profiles?.full_name||"Staff member")+"</b><small>"+escapeHtml(x.email||"No login email found")+" · "+escapeHtml(x.role.replaceAll("_"," "))+" · "+(x.is_active?"Active":"Deactivated")+"</small><small>"+(x.email_confirmed?"Login email confirmed":"Login email not confirmed")+"</small></div><div class='edu-staff-actions'><label>Assign responsibility<select class='edu-staff-role'><option value='teacher' "+(x.role==="teacher"?"selected":"")+">Subject teacher</option><option value='class_teacher' "+(x.role==="class_teacher"?"selected":"")+">Class teacher</option><option value='form_master' "+(x.role==="form_master"?"selected":"")+">Form teacher / Form mistress</option><option value='sub_admin' "+(x.role==="sub_admin"?"selected":"")+">Sub-admin (class oversight)</option></select></label><label class='edu-staff-assigned-class'>Class for role<select class='edu-staff-class'><option value=''>Choose class</option>"+options+"</select></label><button type='button' class='btn btn-primary edu-staff-save-role'>Save assignment</button><label>Set a new password<input class='edu-staff-new-password' type='password' minlength='8' placeholder='At least 8 characters' autocomplete='new-password'></label><button type='button' class='btn btn-outline edu-staff-reset-password'>Reset password</button><button type='button' class='btn btn-outline edu-staff-toggle' data-active='"+(!x.is_active)+"'>"+(x.is_active?"Deactivate staff":"Reactivate staff")+"</button></div><p class='records-feedback edu-staff-row-feedback'></p></article>").join("");
+   box.querySelectorAll(".edu-staff-row").forEach(row=>{
+    const role=row.querySelector(".edu-staff-role"),cls=row.querySelector(".edu-staff-class"),wrap=row.querySelector(".edu-staff-assigned-class"),feedback=row.querySelector(".edu-staff-row-feedback");
+    const sync=()=>{wrap.hidden=!["class_teacher","form_master","sub_admin"].includes(role.value);cls.required=!wrap.hidden;};role.onchange=sync;sync();
+    row.querySelector(".edu-staff-save-role").onclick=async()=>{const r=await db.functions.invoke("platform-console",{body:{action:"update_school_staff_role",school_id:id,user_id:row.dataset.user,role:role.value,class_id:cls.value||null}});feedback.textContent=r.error?.message||r.data?.error||r.data?.message||"Assignment updated.";if(!r.error&&!r.data?.error)await loadStaffDirectory();};
+    row.querySelector(".edu-staff-reset-password").onclick=async()=>{const password=row.querySelector(".edu-staff-new-password").value;if(password.length<8){feedback.textContent="Enter a new password with at least 8 characters.";return;}const r=await db.functions.invoke("platform-console",{body:{action:"set_school_user_password",school_id:id,user_id:row.dataset.user,password}});feedback.textContent=r.error?.message||r.data?.error||r.data?.message||"Password reset.";if(!r.error&&!r.data?.error)row.querySelector(".edu-staff-new-password").value="";};
+    row.querySelector(".edu-staff-toggle").onclick=async e=>{const btn=e.currentTarget;const r=await db.functions.invoke("platform-console",{body:{action:"toggle_school_user",school_id:id,record_id:row.dataset.user,is_active:btn.dataset.active==="true"}});feedback.textContent=r.error?.message||r.data?.error||r.data?.message||"Account updated.";if(!r.error&&!r.data?.error){await refreshAdminControls();await loadStaffDirectory();}};
+   });
+  }
+  document.getElementById("edu-staff-refresh").onclick=loadStaffDirectory;
+  await loadStaffDirectory();
+ }
  await renderExamCentre(id,m.role);
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
