@@ -332,6 +332,70 @@ async function showSchoolDashboard(id,portalRole){
  const quick=canManage?[["📋","Records","open-records"],["🎓","Admissions","open-admissions"],["🏫","Registered classes","classes-browser"],["👥","Staff management","staff-management"],["🧪","Examinations","exam-centre"],["📚","Lessons & notes","open-lessons"],["⚙️","Academic setup","school-lessons"]]:[["📋",isFormTeacher?"Class records":"My records","open-records"],["🧪","Examinations","exam-centre"],["📚","Lessons & notes","open-lessons"]];
  document.getElementById("edu-quick-grid").innerHTML=quick.map(x=>"<button type='button' class='edu-quick-card' data-target='"+x[2]+"'><span>"+x[0]+"</span><b>"+x[1]+"</b><small>Open workspace →</small></button>").join("");
  document.getElementById("edu-quick-grid").onclick=e=>{const b=e.target.closest("[data-target]");if(b)openDashboardModule(b.dataset.target);};
+
+ let classBrowser=null,staffWorkspace=null;
+ classBrowser=document.createElement("section");classBrowser.className="edu-module-page";classBrowser.hidden=true;
+ classBrowser.innerHTML="<div class='edu-module-heading'><span class='eyebrow'>SCHOOL DIRECTORY</span><h2>Registered classes</h2><p>Choose a class, then an arm, to see its students, subject teachers and attendance.</p></div><div id='edu-class-browser-stage'><p class='empty-state'>Loading classes…</p></div>";
+ document.querySelector(".workspace").appendChild(classBrowser);
+ async function renderClassBrowser(){
+  const stage=classBrowser.querySelector("#edu-class-browser-stage");
+  stage.innerHTML="<p class='empty-state'>Loading registered classes…</p>";
+  const result=await db.from("classes").select("id,name,level,is_active").eq("school_id",id).order("name");
+  if(result.error){stage.innerHTML="<p class='records-error'>"+escapeHtml(result.error.message)+"</p>";return;}
+  stage.innerHTML="";
+  (result.data||[]).forEach(klass=>{
+   const b=document.createElement("button");b.type="button";b.className="edu-browser-card";
+   b.innerHTML="<span>🏫</span><b>"+escapeHtml(klass.name)+"</b><small>"+escapeHtml(klass.level||"Class")+"</small><strong>Open class →</strong>";
+   b.onclick=()=>renderClassArms(klass);stage.appendChild(b);
+  });
+  if(!(result.data||[]).length)stage.innerHTML="<p class='empty-state'>No registered classes yet.</p>";
+ }
+ async function renderClassArms(klass){
+  const stage=classBrowser.querySelector("#edu-class-browser-stage");stage.innerHTML="<button type='button' class='btn btn-outline' id='edu-class-back'>← All classes</button><h3>"+escapeHtml(klass.name)+" · Select arm</h3><p class='empty-state'>Loading arms…</p>";
+  stage.querySelector("#edu-class-back").onclick=renderClassBrowser;
+  const result=await db.from("class_arms").select("id,arm").eq("school_id",id).eq("class_id",klass.id).order("arm");
+  if(result.error){stage.lastElementChild.textContent=result.error.message;return;}
+  stage.querySelector(".empty-state")?.remove();
+  (result.data||[]).forEach(arm=>{
+   const b=document.createElement("button");b.type="button";b.className="edu-browser-card";
+   b.innerHTML="<span>📚</span><b>Arm "+escapeHtml(arm.arm)+"</b><small>"+escapeHtml(klass.name)+"</small><strong>Open arm →</strong>";
+   b.onclick=()=>renderClassArm(klass,arm);stage.appendChild(b);
+  });
+  if(!(result.data||[]).length)stage.insertAdjacentHTML("beforeend","<p class='empty-state'>No arms have been registered.</p>");
+ }
+ async function renderClassArm(klass,arm){
+  const stage=classBrowser.querySelector("#edu-class-browser-stage");
+  stage.innerHTML="<button type='button' class='btn btn-outline' id='edu-arm-back'>← Arms</button><h3>"+escapeHtml(klass.name)+" · Arm "+escapeHtml(arm.arm)+"</h3><div class='edu-detail-tabs'><button type='button' class='active' data-view='students'>Students</button><button type='button' data-view='teachers'>Subject teachers</button><button type='button' data-view='attendance'>Attendance</button></div><div id='edu-arm-detail-content'><p class='empty-state'>Loading arm details…</p></div>";
+  stage.querySelector("#edu-arm-back").onclick=()=>renderClassArms(klass);
+  const content=stage.querySelector("#edu-arm-detail-content");
+  const [sr,tr,ar]=await Promise.all([
+   db.from("student_records").select("id,full_name,admission_number,is_active,gender").eq("school_id",id).eq("class_id",klass.id).eq("arm_id",arm.id).order("full_name"),
+   db.from("teacher_subject_assignments").select("teacher_user_id,subject_id,arm_id").eq("school_id",id).eq("class_id",klass.id),
+   db.from("attendance").select("student_id,attendance_date,status").eq("school_id",id).eq("class_id",klass.id).order("attendance_date",{ascending:false}).limit(600)
+  ]);
+  if(sr.error||tr.error||ar.error){content.innerHTML="<p class='records-error'>"+escapeHtml((sr.error||tr.error||ar.error).message)+"</p>";return;}
+  const pupils=sr.data||[],pupilIds=pupils.map(p=>p.id),att=(ar.data||[]).filter(x=>pupilIds.includes(x.student_id));
+  const teacherIds=[...new Set((tr.data||[]).map(x=>x.teacher_user_id))],subjectIds=[...new Set((tr.data||[]).map(x=>x.subject_id))];
+  const [pr,subr]=await Promise.all([
+   teacherIds.length?db.from("profiles").select("id,full_name").in("id",teacherIds):Promise.resolve({data:[],error:null}),
+   subjectIds.length?db.from("subjects").select("id,name").in("id",subjectIds):Promise.resolve({data:[],error:null})
+  ]);
+  if(pr.error||subr.error){content.innerHTML="<p class='records-error'>"+escapeHtml((pr.error||subr.error).message)+"</p>";return;}
+  const names=new Map((pr.data||[]).map(x=>[x.id,x.full_name])),subjects=new Map((subr.data||[]).map(x=>[x.id,x.name]));
+  const assignments=(tr.data||[]).filter(x=>!x.arm_id||x.arm_id===arm.id);
+  function show(view){
+   if(view==="students"){
+    content.innerHTML="<div class='edu-detail-summary'><b>"+pupils.length+"</b><span>Students registered in this arm</span></div>"+(pupils.length?"<div class='edu-roster-list'>"+pupils.map((p,i)=>"<article class='edu-roster-row'><span>"+(i+1)+"</span><div><b>"+escapeHtml(p.full_name||"Unnamed student")+"</b><small>"+escapeHtml(p.admission_number||"No admission number")+"</small></div><span class='status-tag'>"+(p.is_active?"Active":"Inactive")+"</span></article>").join("")+"</div>":"<p class='empty-state'>No students are registered in this arm. Use Admissions to add students.</p>");
+   }else if(view==="teachers"){
+    content.innerHTML="<div class='edu-detail-summary'><b>"+assignments.length+"</b><span>Subject teacher assignments</span></div>"+(assignments.length?"<div class='edu-roster-list'>"+assignments.map(x=>"<article class='edu-roster-row'><div><b>"+escapeHtml(subjects.get(x.subject_id)||"Subject")+"</b><small>"+escapeHtml(names.get(x.teacher_user_id)||"Assigned teacher")+"</small></div></article>").join("")+"</div>":"<p class='empty-state'>No subject teachers assigned yet. Open Staff Management → Staff Responsibilities.</p>");
+   }else{
+    const dates=[...new Set(att.map(x=>x.attendance_date))],present=att.filter(x=>String(x.status).toLowerCase()==="present").length,absent=att.filter(x=>String(x.status).toLowerCase()==="absent").length;
+    content.innerHTML="<div class='edu-attendance-stats'><article><b>"+dates.length+"</b><small>Days recorded</small></article><article><b>"+present+"</b><small>Present entries</small></article><article><b>"+absent+"</b><small>Absent entries</small></article></div>"+(att.length?"<div class='edu-roster-list'>"+att.slice(0,120).map(x=>{const p=pupils.find(y=>y.id===x.student_id);return "<article class='edu-roster-row'><div><b>"+escapeHtml(p?.full_name||"Student")+"</b><small>"+escapeHtml(x.attendance_date)+"</small></div><span class='status-tag'>"+escapeHtml(x.status)+"</span></article>";}).join("")+"</div>":"<p class='empty-state'>No attendance records exist for this arm yet.</p>");
+   }
+  }
+  stage.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{stage.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===b));show(b.dataset.view);});
+  show("students");
+ }
  if(m.role==="student"){
   document.getElementById("edu-stat-grid").hidden=true;document.getElementById("edu-quick-grid").hidden=true;
   document.querySelector(".school-tools").hidden=true;document.getElementById("admin-controls").hidden=true;document.getElementById("exam-centre").hidden=false;document.querySelector(".lesson-jump").hidden=true;document.querySelector(".workspace-note").hidden=true;
