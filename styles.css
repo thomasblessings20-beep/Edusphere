@@ -860,3 +860,24 @@ body{background:#fff!important;color:#15243b}
 .edu-staff-empty p{color:#718096}
 .edu-staff-pane[hidden]{display:none!important}
 @media(max-width:520px){.edu-staff-tabbar{display:grid;grid-template-columns:1fr}.edu-staff-tabbar button{text-align:left}.edu-staff-pane,.edu-staff-formcard{padding:12px}.edu-password-field .btn{padding:8px 10px}}
+
+.exam-workspace-toolbar{display:flex;justify-content:flex-end;gap:10px;margin:14px 0}
+.exam-student-register-heading{margin:18px 0 14px}
+.exam-student-register-heading h3{margin:6px 0;color:#183b5b;font-size:1.4rem}
+.exam-student-register-heading p{color:#6b7e92;margin:0}
+.exam-student-class{border:1px solid #dfe8f2;border-radius:16px;background:#fff;padding:14px;margin:14px 0;box-shadow:0 5px 18px #193b5b0a}
+.exam-student-class-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e8eef5;padding:0 0 10px;margin-bottom:12px}
+.exam-student-class-head h4{margin:0;color:#193b5b;font-size:1.12rem}
+.exam-student-class-head>span,.exam-student-arm-head>span{background:#edf4fc;color:#28629c;border-radius:999px;padding:5px 10px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.exam-student-arm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.exam-student-arm{border:1px solid #e5edf5;border-radius:12px;padding:11px;min-width:0;background:#fbfdff}
+.exam-student-arm-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:9px}
+.exam-student-arm-head b{color:#24527e}
+.exam-student-list{padding-left:24px;margin:0;display:grid;gap:8px}
+.exam-student-list li{padding:3px 0;border-bottom:1px solid #edf1f6}
+.exam-student-list li:last-child{border-bottom:0}
+.exam-student-list li span{display:grid;gap:2px;min-width:0}
+.exam-student-list li b{font-size:.9rem;color:#233d57;overflow-wrap:anywhere}
+.exam-student-list li small{font-size:.76rem;color:#7b8999;overflow-wrap:anywhere}
+.exam-student-arm .empty-state{font-size:.82rem;padding:10px 2px;margin:0}
+@media(max-width:700px){.exam-student-arm-grid{grid-template-columns:1fr}.exam-student-class{padding:11px}.exam-workspace-toolbar{justify-content:stretch}.exam-workspace-toolbar button{width:100%}}
