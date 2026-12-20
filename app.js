@@ -1001,7 +1001,7 @@ if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addE
 async function renderExamCentre(schoolId,role){
  const root=document.getElementById("exam-centre-content");if(!root)return;
  if(!["school_owner","school_admin","teacher","class_teacher","form_master"].includes(role)){await renderStudentCBT(schoolId);return;}
- root.innerHTML=`<div class="exam-workspace-toolbar"><button type="button" class="btn btn-outline" id="exam-registered-students">👩‍🎓 Registered students</button></div><div class="exam-tabs"><span>01 Question bank</span><span>02 Set examination</span><span>03 Compile results</span></div>
+ root.innerHTML=`${["school_owner","school_admin"].includes(role)?'<div class="exam-workspace-toolbar"><button type="button" class="btn btn-outline" id="exam-registered-students">👩‍🎓 Registered students</button></div>':""}<div class="exam-tabs"><span>01 Question bank</span><span>02 Set examination</span><span>03 Compile results</span></div>
  <div class="exam-grid"><form class="exam-card" id="question-entry"><h3>＋ Enter questions</h3>
  <label>Question bank name<input name="bank" required placeholder="JSS 1 Mathematics – First Term"></label>
  <label>Subject<select name="subject" id="exam-subject" required></select></label>
@@ -1021,7 +1021,7 @@ async function renderExamCentre(schoolId,role){
  <label>Instructions<textarea name="instructions" rows="2" placeholder="Candidate instructions"></textarea></label>
  <button class="btn btn-primary" type="submit">Create examination</button></form></div>
 
- document.getElementById("exam-registered-students").onclick=renderRegisteredStudents;
+ const registeredStudentsButton=document.getElementById("exam-registered-students");if(registeredStudentsButton)registeredStudentsButton.onclick=renderRegisteredStudents;
  async function renderRegisteredStudents(){
   root.innerHTML="<button type='button' class='btn btn-outline' id='exam-students-back'>← Back to examination tools</button><div class='exam-student-register-heading'><span class='eyebrow'>SCHOOL REGISTER</span><h3>Registered students</h3><p>Students are arranged by class from Basic 7 through SSS 3, with Arms A, B and C in order.</p></div><div id='exam-registered-student-list'><p class='empty-state'>Loading registered students…</p></div>";
   root.querySelector("#exam-students-back").onclick=()=>renderExamCentre(schoolId,role);
