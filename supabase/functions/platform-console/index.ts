@@ -35,7 +35,7 @@ Deno.serve(async(req:Request)=>{
     const {error:profileError}=await admin.from("profiles").upsert({id:newUser.id,full_name:fullName,phone:phone||null},{onConflict:"id"});if(profileError)throw profileError;
     const {error:memberError}=await admin.from("school_memberships").upsert({school_id:schoolId,user_id:newUser.id,role,is_active:true},{onConflict:"school_id,user_id"});if(memberError)throw memberError;
     if(role==="student"){const {error:linkError}=await admin.from("student_records").update({user_id:newUser.id}).eq("id",studentRecordId).eq("school_id",schoolId).is("user_id",null);if(linkError)throw linkError;}
-    if(["class_teacher","form_master","sub_admin"].includes(role)){const {error:formError}=await admin.from("class_form_teachers").upsert({school_id:schoolId,class_id:classId,teacher_user_id:newUser.id,assigned_by:user.id},{onConflict:"school_id,class_id"});if(formError)throw formError;}
+    if(role==="sub_admin"){const {error:subError}=await admin.from("class_sub_admins").upsert({school_id:schoolId,class_id:classId,user_id:newUser.id,assigned_by:user.id},{onConflict:"school_id,class_id,user_id"});if(subError)throw subError;}else if(["class_teacher","form_master"].includes(role)){const {error:formError}=await admin.from("class_form_teachers").upsert({school_id:schoolId,class_id:classId,teacher_user_id:newUser.id,assigned_by:user.id},{onConflict:"school_id,class_id"});if(formError)throw formError;}
    }catch(setupError){await admin.auth.admin.deleteUser(newUser.id);throw setupError;}
    await log(schoolId,"create_school_user",{user_id:newUser.id,role,email,full_name:fullName,class_id:classId,student_record_id:studentRecordId});
    return send({success:true,user_id:newUser.id,role,message:role==="student"?"Student login created and linked to the admission record.": "Staff login created. Assign teaching subjects in Staff Responsibilities."});
@@ -66,10 +66,10 @@ Deno.serve(async(req:Request)=>{
    if(["class_teacher","form_master","sub_admin"].includes(role)&&!classId)return send({error:"Choose a class for this responsibility."},400);
    if(classId){const {data:klass,error:classError}=await admin.from("classes").select("id").eq("id",classId).eq("school_id",schoolId).maybeSingle();if(classError)throw classError;if(!klass)return send({error:"The selected class does not belong to this school."},400);}
    const {error:updateError}=await admin.from("school_memberships").update({role}).eq("school_id",schoolId).eq("user_id",targetId);if(updateError)throw updateError;
-   if(["class_teacher","form_master","sub_admin"].includes(role)){
-    const {error:assignError}=await admin.from("class_form_teachers").upsert({school_id:schoolId,class_id:classId,teacher_user_id:targetId,assigned_by:user.id},{onConflict:"school_id,class_id"});if(assignError)throw assignError;
-   }
-   else {const {error:removeError}=await admin.from("class_form_teachers").delete().eq("school_id",schoolId).eq("teacher_user_id",targetId);if(removeError)throw removeError;}
+   const {error:clearFormError}=await admin.from("class_form_teachers").delete().eq("school_id",schoolId).eq("teacher_user_id",targetId);if(clearFormError)throw clearFormError;
+   const {error:clearSubError}=await admin.from("class_sub_admins").delete().eq("school_id",schoolId).eq("user_id",targetId);if(clearSubError)throw clearSubError;
+   if(role==="sub_admin"){const {error:assignError}=await admin.from("class_sub_admins").upsert({school_id:schoolId,class_id:classId,user_id:targetId,assigned_by:user.id},{onConflict:"school_id,class_id,user_id"});if(assignError)throw assignError;}
+   else if(["class_teacher","form_master"].includes(role)){const {error:assignError}=await admin.from("class_form_teachers").upsert({school_id:schoolId,class_id:classId,teacher_user_id:targetId,assigned_by:user.id},{onConflict:"school_id,class_id"});if(assignError)throw assignError;}
    await log(schoolId,"update_school_staff_role",{user_id:targetId,role,class_id:classId});
    return send({success:true,message:"Staff responsibility updated successfully."});
   }
