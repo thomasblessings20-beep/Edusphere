@@ -936,3 +936,15 @@ body{background:#fff!important;color:#15243b}
 .edu-staff-profile-grid .edu-staff-wide{grid-column:1/-1}
 .edu-staff-profile-form>button{margin-top:6px}
 @media(max-width:560px){.edu-subject-add-form,.edu-staff-profile-grid{grid-template-columns:1fr}.edu-subject-add-form>*{grid-column:1/-1}.edu-staff-profile-grid .edu-staff-wide{grid-column:1}.edu-stat-grid .edu-stat-card{padding:13px;grid-template-columns:38px minmax(0,1fr);column-gap:9px}.edu-stat-grid .edu-stat-card>span{width:36px;height:36px;font-size:21px}.edu-directory-class{padding:12px}}
+
+
+/* Direct school registration confirmation and pending account setup */
+.success-panel{max-width:620px;margin:1rem auto;padding:clamp(1.25rem,4vw,2rem);border:1px solid #d8e5f4;border-radius:24px;background:linear-gradient(145deg,#f8fbff,#edf5ff);box-shadow:0 18px 45px rgba(20,55,95,.10);color:#173451}
+.success-panel h2{margin:.8rem 0 .5rem;color:#153b64}
+.success-panel p{line-height:1.65}
+.success-panel .btn{margin-top:1rem}
+.school-account-activation-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.65rem;width:100%;margin:.75rem 0;padding:.85rem;border:1px solid #d9e4ef;border-radius:14px;background:#f7faff}
+.school-account-activation-form[hidden]{display:none!important}
+.school-account-activation-form input{width:100%;min-width:0;padding:.75rem;border:1px solid #ccd9e7;border-radius:10px;background:#fff;color:#173451}
+.school-account-activation-form button{grid-column:1/-1;justify-self:start}
+.school-invite-row{flex-wrap:wrap}
