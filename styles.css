@@ -881,3 +881,12 @@ body{background:#fff!important;color:#15243b}
 .exam-student-list li small{font-size:.76rem;color:#7b8999;overflow-wrap:anywhere}
 .exam-student-arm .empty-state{font-size:.82rem;padding:10px 2px;margin:0}
 @media(max-width:700px){.exam-student-arm-grid{grid-template-columns:1fr}.exam-student-class{padding:11px}.exam-workspace-toolbar{justify-content:stretch}.exam-workspace-toolbar button{width:100%}}
+
+.edu-role-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;border:1px solid #dce6f1;border-radius:14px;padding:14px;margin:8px 0 14px;background:#f8fbff;min-width:0}
+.edu-role-checks legend{font-weight:800;color:#193b5b;padding:0 6px}
+.edu-role-checks legend small{display:block;font-size:.78rem;font-weight:500;color:#718096;margin-top:3px}
+.edu-role-checks label{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #e2eaf3;border-radius:10px;background:#fff;font-weight:650;color:#304b66}
+.edu-role-checks input[type=checkbox]{width:18px;height:18px;accent-color:#2368c9;flex:0 0 auto}
+#edu-new-staff-arm-wrap small{display:block;color:#6c7e91;font-size:.8rem;margin-top:5px}
+#edu-staff-assign-arm-wrap[hidden],#edu-new-staff-arm-wrap[hidden]{display:none!important}
+@media(max-width:560px){.edu-role-checks{grid-template-columns:1fr}}
