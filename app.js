@@ -501,6 +501,67 @@ await refreshStaffDirectory();await refreshStaffAssignments();
   stage.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{stage.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===b));show(b.dataset.view);});
   show("students");
  }
+
+ directoryWorkspace=document.createElement("section");directoryWorkspace.className="edu-module-page";directoryWorkspace.hidden=true;
+ directoryWorkspace.innerHTML="<button type='button' class='btn btn-outline edu-page-back' id='edu-directory-back'>← Back to dashboard</button><div class='edu-module-heading'><span class='eyebrow' id='edu-directory-eyebrow'>SCHOOL DIRECTORY</span><h2 id='edu-directory-title'>Directory</h2><p id='edu-directory-description'>Browse school information.</p></div><div id='edu-directory-tools'></div><div id='edu-directory-stage'><p class='empty-state'>Choose a directory.</p></div>";
+ document.querySelector(".workspace").appendChild(directoryWorkspace);
+ directoryWorkspace.querySelector("#edu-directory-back").onclick=()=>{directoryWorkspace.hidden=true;overview.hidden=false;};
+ const classOrderName=name=>{const n=String(name||"").toLowerCase().replace(/\\s+/g," ").trim();const m=n.match(/^(basic|jss|sss)\\s*(\\d+)/);if(!m)return 999;const base={basic:0,jss:10,sss:20}[m[1]];return base+Number(m[2]);};
+ async function openStudentsDirectory(){
+  directoryWorkspace.hidden=false;overview.hidden=true;staffWorkspace.hidden=true;classBrowser.hidden=true;document.querySelector(".school-tools").hidden=true;
+  const title=directoryWorkspace.querySelector("#edu-directory-title"),desc=directoryWorkspace.querySelector("#edu-directory-description"),tools=directoryWorkspace.querySelector("#edu-directory-tools"),stage=directoryWorkspace.querySelector("#edu-directory-stage");
+  directoryWorkspace.querySelector("#edu-directory-eyebrow").textContent="STUDENT DIRECTORY";title.textContent="Registered students";desc.textContent="Browse every registered learner by class and arm, from Basic 7 through SSS 3.";tools.innerHTML="<label class='edu-directory-search'>Search students<input id='edu-student-directory-search' type='search' placeholder='Search by name or admission number'></label>";stage.innerHTML="<p class='empty-state'>Loading registered students…</p>";
+  const [classesQ,studentsQ,armsQ]=await Promise.all([
+   db.from("classes").select("id,name,level").eq("school_id",id),
+   db.from("student_records").select("id,full_name,admission_number,is_active,gender,class_id,arm_id").eq("school_id",id).order("full_name"),
+   db.from("class_arms").select("id,class_id,arm").eq("school_id",id).order("arm")
+  ]);
+  if(classesQ.error||studentsQ.error||armsQ.error){stage.innerHTML="<p class='records-error'>"+escapeHtml((classesQ.error||studentsQ.error||armsQ.error).message)+"</p>";return;}
+  const classes=(classesQ.data||[]).sort((a,b)=>classOrderName(a.name)-classOrderName(b.name)||a.name.localeCompare(b.name)),students=studentsQ.data||[],arms=armsQ.data||[];
+  function draw(filter=""){
+   const term=filter.trim().toLowerCase();
+   stage.innerHTML=classes.map(klass=>{
+    const classStudents=students.filter(x=>x.class_id===klass.id&&(!term||(x.full_name||"").toLowerCase().includes(term)||(x.admission_number||"").toLowerCase().includes(term)));
+    if(!classStudents.length)return "";
+    const classArms=arms.filter(a=>a.class_id===klass.id).sort((a,b)=>a.arm.localeCompare(b.arm));
+    const armSections=classArms.map(arm=>{const rows=classStudents.filter(x=>x.arm_id===arm.id);if(!rows.length)return "";return "<section class='edu-directory-arm'><h4>"+escapeHtml(klass.name)+" · Arm "+escapeHtml(arm.arm)+" <small>"+rows.length+" students</small></h4><div class='edu-directory-student-list'>"+rows.map((x,i)=>"<article class='edu-roster-row'><span>"+(i+1)+"</span><div><b>"+escapeHtml(x.full_name||"Unnamed student")+"</b><small>"+escapeHtml(x.admission_number||"No admission number")+(x.gender?" · "+escapeHtml(x.gender):"")+"</small></div><span class='status-tag'>"+(x.is_active?"Active":"Inactive")+"</span></article>").join("")+"</div></section>";}).join("");
+    const noArm=classStudents.filter(x=>!x.arm_id);return "<section class='edu-directory-class'><div class='edu-directory-class-head'><h3>"+escapeHtml(klass.name)+"</h3><b>"+classStudents.length+" students</b></div>"+armSections+(noArm.length?"<section class='edu-directory-arm'><h4>Arm not assigned <small>"+noArm.length+" students</small></h4><div class='edu-directory-student-list'>"+noArm.map((x,i)=>"<article class='edu-roster-row'><span>"+(i+1)+"</span><div><b>"+escapeHtml(x.full_name||"Unnamed student")+"</b><small>"+escapeHtml(x.admission_number||"No admission number")+"</small></div><span class='status-tag'>"+(x.is_active?"Active":"Inactive")+"</span></article>").join("")+"</div></section>":"")+"</section>";
+   }).join("")||"<p class='empty-state'>No registered students match this search.</p>";
+  }
+  draw();tools.querySelector("#edu-student-directory-search").oninput=e=>draw(e.target.value);
+ }
+ async function openSubjectsDirectory(){
+  directoryWorkspace.hidden=false;overview.hidden=true;staffWorkspace.hidden=true;classBrowser.hidden=true;document.querySelector(".school-tools").hidden=true;
+  const title=directoryWorkspace.querySelector("#edu-directory-title"),desc=directoryWorkspace.querySelector("#edu-directory-description"),tools=directoryWorkspace.querySelector("#edu-directory-tools"),stage=directoryWorkspace.querySelector("#edu-directory-stage");
+  directoryWorkspace.querySelector("#edu-directory-eyebrow").textContent="ACADEMIC DIRECTORY";title.textContent="Registered subjects by class";desc.textContent=canManage?"Review each class and arm's subjects. Add subjects to a class or arm, or remove an assignment without deleting historical scores.":"Browse subjects registered for each class and arm. This is a view-only directory.";
+  stage.innerHTML="<p class='empty-state'>Loading subjects and class assignments…</p>";
+  const [classesQ,armsQ,subjectsQ,classLinksQ,armLinksQ]=await Promise.all([
+   db.from("classes").select("id,name,level").eq("school_id",id),
+   db.from("class_arms").select("id,class_id,arm").eq("school_id",id).order("arm"),
+   db.from("subjects").select("id,name,code").eq("school_id",id).order("name"),
+   db.from("class_subjects").select("class_id,subject_id").eq("school_id",id),
+   db.from("class_arm_subjects").select("class_id,arm_id,subject_id").eq("school_id",id)
+  ]);
+  const error=classesQ.error||armsQ.error||subjectsQ.error||classLinksQ.error||armLinksQ.error;if(error){stage.innerHTML="<p class='records-error'>"+escapeHtml(error.message)+"</p>";return;}
+  const classes=(classesQ.data||[]).sort((a,b)=>classOrderName(a.name)-classOrderName(b.name)||a.name.localeCompare(b.name)),arms=armsQ.data||[],subjects=subjectsQ.data||[],classLinks=classLinksQ.data||[],armLinks=armLinksQ.data||[];
+  const sss=klass=>/^sss\\s*\\d/i.test(klass.name||"");
+  function draw(){
+   stage.innerHTML=classes.map(klass=>{
+    const classWide=classLinks.filter(x=>x.class_id===klass.id),classArms=arms.filter(a=>a.class_id===klass.id);
+    const renderSubjects=(links,arm=null)=>"<div class='edu-subject-chip-list'>"+(links.length?links.map(link=>{const sub=subjects.find(x=>x.id===link.subject_id);if(!sub)return "";return "<span class='edu-subject-chip'>"+escapeHtml(sub.name)+(canManage?"<button type='button' data-remove-subject='1' data-class='"+klass.id+"' data-arm='"+(arm?.id||"")+"' data-subject='"+sub.id+"' aria-label='Remove "+escapeHtml(sub.name)+" from "+escapeHtml(klass.name)+"'>×</button>":"")+"</span>";}).join(""):"<p class='empty-state'>No subjects assigned yet.</p>")+"</div>";
+    let content;if(sss(klass)){content=classArms.map(arm=>{const links=armLinks.filter(x=>x.class_id===klass.id&&x.arm_id===arm.id);return "<section class='edu-subject-arm'><h4>Arm "+escapeHtml(arm.arm)+" <small>"+({A:"Science",B:"Arts",C:"Commercial"}[arm.arm]||"")+"</small></h4>"+(classWide.length?"<small>Class-wide subjects</small>"+renderSubjects(classWide):"")+renderSubjects(links,arm)+"</section>";}).join("");}else{content="<section class='edu-subject-arm'><h4>All arms / class-wide</h4>"+renderSubjects(classWide)+"</section>";}
+    return "<section class='edu-directory-class'><div class='edu-directory-class-head'><h3>"+escapeHtml(klass.name)+"</h3><span>"+(sss(klass)?"Arm-specific subject lists":"Class-wide subject list")+"</span></div>"+content+"</section>";
+   }).join("")||"<p class='empty-state'>No classes are registered yet.</p>";
+   if(canManage)stage.querySelectorAll("[data-remove-subject]").forEach(button=>button.onclick=async()=>{const q=db.from(button.dataset.arm?"class_arm_subjects":"class_subjects").delete().eq("school_id",id).eq("class_id",button.dataset.class).eq("subject_id",button.dataset.subject);const r=button.dataset.arm?await q.eq("arm_id",button.dataset.arm):await q;if(r.error)notify(r.error.message);else{notify("Subject removed from this class/arm. Existing student scores are preserved.");draw();}});
+  }
+  if(canManage){
+   tools.innerHTML="<form id='edu-subject-add-form' class='edu-subject-add-form'><h3>＋ Add a subject to a class</h3><label>Class<select name='class_id' required><option value=''>Choose class</option>"+classes.map(x=>"<option value='"+x.id+"'>"+escapeHtml(x.name)+"</option>").join("")+"</select></label><label id='edu-subject-arm-wrap' hidden>Arm<select name='arm_id'><option value=''>Choose arm</option></select></label><label>Existing subject<select name='subject_id'><option value=''>Choose subject</option>"+subjects.map(x=>"<option value='"+x.id+"'>"+escapeHtml(x.name)+"</option>").join("")+"</select></label><div class='edu-subject-or'>OR register a new subject</div><label>New subject name<input name='new_subject_name' placeholder='Enter new subject name'></label><button type='submit' class='btn btn-primary'>Add subject to class</button><p class='records-feedback' id='edu-subject-add-feedback'></p></form>";
+   const form=tools.querySelector("#edu-subject-add-form"),classSelect=form.elements.class_id,armWrap=tools.querySelector("#edu-subject-arm-wrap"),armSelect=form.elements.arm_id;
+   const updateArms=()=>{const klass=classes.find(x=>x.id===classSelect.value),specific=klass&&sss(klass);armWrap.hidden=!specific;armSelect.required=!!specific;armSelect.innerHTML="<option value=''>Choose arm</option>"+arms.filter(x=>x.class_id===classSelect.value).map(x=>"<option value='"+x.id+"'>Arm "+escapeHtml(x.arm)+"</option>").join("");};classSelect.onchange=updateArms;
+   form.onsubmit=async e=>{e.preventDefault();const fd=new FormData(form),klass=classes.find(x=>x.id===fd.get("class_id")),armId=fd.get("arm_id"),newName=String(fd.get("new_subject_name")||"").trim(),feedback=form.querySelector("#edu-subject-add-feedback");if(!klass){feedback.textContent="Choose a class.";return;}if(sss(klass)&&!armId){feedback.textContent="Choose the SSS arm for this subject.";return;}let subjectId=fd.get("subject_id");try{if(newName){let found=subjects.find(x=>x.name.toLowerCase()===newName.toLowerCase());if(!found){const created=await db.from("subjects").insert({school_id:id,name:newName,code:null}).select("id,name,code").single();if(created.error)throw created.error;found=created.data;subjects.push(found);}subjectId=found.id;}if(!subjectId)throw new Error("Choose an existing subject or enter a new subject name.");const table=sss(klass)?"class_arm_subjects":"class_subjects",payload=sss(klass)?{school_id:id,class_id:klass.id,arm_id:armId,subject_id:subjectId}:{school_id:id,class_id:klass.id,subject_id:subjectId};const saved=await db.from(table).insert(payload);if(saved.error){if(saved.error.code==="23505")throw new Error("That subject is already assigned here.");throw saved.error;}feedback.textContent="Subject added successfully.";form.reset();updateArms();draw();}catch(err){feedback.textContent=err.message||"Could not add subject.";}}
+  }else tools.innerHTML="<p class='edu-readonly-note'>View-only access. Only the school administrator can add or remove subject assignments.</p>";
+  draw();
+ }
  if(m.role==="student"){
   document.getElementById("edu-stat-grid").hidden=true;document.getElementById("edu-quick-grid").hidden=true;
   document.querySelector(".school-tools").hidden=true;document.getElementById("admin-controls").hidden=true;document.getElementById("exam-centre").hidden=false;document.querySelector(".lesson-jump").hidden=true;document.querySelector(".workspace-note").hidden=true;
