@@ -781,3 +781,16 @@ body{background:#fff!important;color:#15243b}
  .edu-quick-grid{grid-template-columns:minmax(0,1fr)}
  .edu-stat-grid article{grid-template-columns:30px minmax(0,1fr);padding:10px}
 }
+
+
+/* Dashboard module workspaces and return navigation */
+.edu-module-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0 18px;margin-bottom:16px;border-bottom:1px solid #e4ebf4}
+.edu-module-toolbar .btn{min-height:42px}
+.edu-module-context{font-size:.78rem;color:#718096;font-weight:650;letter-spacing:.02em}
+.edu-quick-card{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.edu-quick-card:hover,.edu-quick-card:focus-visible{transform:translateY(-2px);box-shadow:0 12px 26px #123b7020;border-color:#8eb7e7;outline:none}
+.edu-quick-card:focus-visible{outline:3px solid #7eb4f5;outline-offset:2px}
+.edu-quick-card:active{transform:scale(.985)}
+#admin-controls[hidden],#exam-centre[hidden],#records-panel[hidden],#admissions-panel[hidden],.school-tools[hidden],.edu-role-overview[hidden]{display:none!important}
+.academic-tab-panel{min-width:0}
+@media(max-width:760px){.edu-module-toolbar{align-items:flex-start}.edu-module-context{width:100%}.edu-module-toolbar .btn{width:100%}}
