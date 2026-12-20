@@ -20,11 +20,11 @@ Deno.serve(async(req:Request)=>{
    if(membershipError)throw membershipError;
    if(!membership?.is_active||!["school_owner","school_admin"].includes(membership.role))return send({error:"Only an active School Admin can create accounts for this school."},403);
    const role=String(body.role||""),fullName=String(body.full_name||"").trim().toUpperCase(),email=String(body.email||"").trim().toLowerCase(),password=String(body.password||""),phone=String(body.phone||"").trim(),classId=body.class_id?String(body.class_id):null,studentRecordId=body.student_record_id?String(body.student_record_id):null;
-   const staffRoles=["teacher","class_teacher","form_master"];
+   const staffRoles=["teacher","class_teacher","form_master","sub_admin"];
    if(!["student",...staffRoles].includes(role))return send({error:"Choose a valid staff or student role."},400);
    if(!fullName||!email||password.length<8)return send({error:"Full name, valid email and a password of at least 8 characters are required."},400);
    if(role==="student"&&!studentRecordId)return send({error:"Select the admitted student record to connect to this login."},400);
-   if(role!=="student"&&["class_teacher","form_master"].includes(role)&&!classId)return send({error:"Select the class this class teacher or form teacher will supervise."},400);
+   if(role!=="student"&&["class_teacher","form_master","sub_admin"].includes(role)&&!classId)return send({error:"Select the class this class teacher or form teacher will supervise."},400);
    if(classId){const {data:klass,error:classError}=await admin.from("classes").select("id").eq("id",classId).eq("school_id",schoolId).maybeSingle();if(classError)throw classError;if(!klass)return send({error:"The selected class does not belong to this school."},400);}
    let studentRecord:any=null;
    if(role==="student"){const {data:record,error:recordError}=await admin.from("student_records").select("id,user_id,full_name,school_id,is_active").eq("id",studentRecordId).eq("school_id",schoolId).maybeSingle();if(recordError)throw recordError;if(!record||!record.is_active)return send({error:"The student record is missing or inactive."},404);if(record.user_id)return send({error:"This student already has a login account linked. Use the existing account or contact the administrator."},409);studentRecord=record;}
@@ -35,7 +35,7 @@ Deno.serve(async(req:Request)=>{
     const {error:profileError}=await admin.from("profiles").upsert({id:newUser.id,full_name:fullName,phone:phone||null},{onConflict:"id"});if(profileError)throw profileError;
     const {error:memberError}=await admin.from("school_memberships").upsert({school_id:schoolId,user_id:newUser.id,role,is_active:true},{onConflict:"school_id,user_id"});if(memberError)throw memberError;
     if(role==="student"){const {error:linkError}=await admin.from("student_records").update({user_id:newUser.id}).eq("id",studentRecordId).eq("school_id",schoolId).is("user_id",null);if(linkError)throw linkError;}
-    if(["class_teacher","form_master"].includes(role)){const {error:formError}=await admin.from("class_form_teachers").upsert({school_id:schoolId,class_id:classId,teacher_user_id:newUser.id,assigned_by:user.id},{onConflict:"school_id,class_id"});if(formError)throw formError;}
+    if(["class_teacher","form_master","sub_admin"].includes(role)){const {error:formError}=await admin.from("class_form_teachers").upsert({school_id:schoolId,class_id:classId,teacher_user_id:newUser.id,assigned_by:user.id},{onConflict:"school_id,class_id"});if(formError)throw formError;}
    }catch(setupError){await admin.auth.admin.deleteUser(newUser.id);throw setupError;}
    await log(schoolId,"create_school_user",{user_id:newUser.id,role,email,full_name:fullName,class_id:classId,student_record_id:studentRecordId});
    return send({success:true,user_id:newUser.id,role,message:role==="student"?"Student login created and linked to the admission record.": "Staff login created. Assign teaching subjects in Staff Responsibilities."});
