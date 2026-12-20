@@ -890,3 +890,49 @@ body{background:#fff!important;color:#15243b}
 #edu-new-staff-arm-wrap small{display:block;color:#6c7e91;font-size:.8rem;margin-top:5px}
 #edu-staff-assign-arm-wrap[hidden],#edu-new-staff-arm-wrap[hidden]{display:none!important}
 @media(max-width:560px){.edu-role-checks{grid-template-columns:1fr}}
+
+/* Clickable school overview statistics */
+.edu-stat-grid .edu-stat-card{appearance:none;width:100%;min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid #dce6f1;border-radius:20px;background:rgba(255,255,255,.96);padding:18px;display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;align-items:center;box-shadow:0 5px 18px rgba(20,52,86,.07);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.edu-stat-grid .edu-stat-card:hover,.edu-stat-grid .edu-stat-card:focus-visible{transform:translateY(-2px);border-color:#6da7ee;box-shadow:0 10px 24px rgba(20,52,86,.12);outline:none}
+.edu-stat-grid .edu-stat-card>span{grid-row:1/4;grid-column:1;width:44px;height:44px;border-radius:14px;background:#edf4ff;display:grid;place-items:center;font-size:25px}
+.edu-stat-grid .edu-stat-card>b{grid-column:2;font-size:clamp(1.25rem,4vw,1.8rem);line-height:1.15;overflow-wrap:anywhere}
+.edu-stat-grid .edu-stat-card>small{grid-column:2;color:#6c7d90;font-size:.92rem;line-height:1.25;overflow-wrap:anywhere}
+.edu-stat-grid .edu-stat-card>em{grid-column:2;color:#2169c8;font-style:normal;font-size:.76rem;font-weight:750;margin-top:6px}
+.edu-module-page{min-width:0}
+.edu-directory-search{display:block;max-width:520px;margin:12px 0 18px;font-weight:700;color:#29425f}
+.edu-directory-search input{display:block;width:100%;margin-top:7px;padding:12px 14px;border:1px solid #d6e1ee;border-radius:12px;background:#fff;color:#18324f}
+.edu-directory-class{margin:16px 0;padding:16px;border:1px solid #dce6f1;border-radius:18px;background:rgba(255,255,255,.97);box-shadow:0 5px 18px rgba(20,52,86,.05);min-width:0}
+.edu-directory-class-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.edu-directory-class-head h3{margin:0;color:#183754}
+.edu-directory-class-head>b,.edu-directory-class-head>span{font-size:.82rem;color:#64788e}
+.edu-directory-arm{margin-top:12px;padding:12px;border-radius:14px;background:#f5f9ff;border:1px solid #e4edf7;min-width:0}
+.edu-directory-arm h4,.edu-subject-arm h4{margin:0 0 10px;color:#244665;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.edu-directory-arm h4 small,.edu-subject-arm h4 small{font-size:.78rem;font-weight:600;color:#70849a}
+.edu-directory-student-list,.edu-subject-chip-list{display:grid;gap:7px;min-width:0}
+.edu-directory-student-list .edu-roster-row{background:#fff;border:1px solid #e7edf4;border-radius:11px;padding:10px;min-width:0}
+.edu-subject-arm{margin-top:12px;padding:13px;border:1px solid #e4edf7;border-radius:14px;background:#f8fbff;min-width:0}
+.edu-subject-chip-list{display:flex;flex-wrap:wrap;gap:8px}
+.edu-subject-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;border:1px solid #d7e5f5;background:#fff;color:#234665;border-radius:999px;padding:7px 11px;font-size:.88rem;font-weight:650;overflow-wrap:anywhere}
+.edu-subject-chip button{border:0;border-radius:50%;width:22px;height:22px;display:inline-grid;place-items:center;background:#fff0f0;color:#b42318;font-size:17px;line-height:1;cursor:pointer;flex:0 0 auto}
+.edu-subject-add-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;margin:12px 0 18px;border:1px solid #dce6f1;border-radius:16px;background:#f7faff}
+.edu-subject-add-form h3,.edu-subject-add-form .edu-subject-or,.edu-subject-add-form>button,.edu-subject-add-form>p{grid-column:1/-1}
+.edu-subject-add-form h3{margin:0;color:#183754}
+.edu-subject-add-form label{display:grid;gap:6px;font-weight:650;color:#304d68;min-width:0}
+.edu-subject-add-form input,.edu-subject-add-form select{width:100%;min-width:0;padding:11px;border:1px solid #d3dfec;border-radius:10px;background:#fff}
+.edu-subject-or{font-size:.8rem;color:#71849a;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.edu-readonly-note{padding:12px 14px;background:#eef6ff;border:1px solid #d7e8fa;border-radius:12px;color:#315b83}
+.edu-staff-directory-card{display:block;padding:16px;border:1px solid #dce6f1;border-radius:16px;background:#fff;margin:12px 0;min-width:0}
+.edu-staff-profile-top{display:flex;align-items:center;gap:14px;min-width:0}
+.edu-staff-passport,.edu-staff-passport-placeholder{width:76px;height:88px;object-fit:cover;flex:0 0 76px;border:1px solid #dce5ef;border-radius:12px;background:#f0f5fb}
+.edu-staff-passport-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:25px;color:#68819a}
+.edu-staff-passport-placeholder small{font-size:10px}
+.edu-staff-profile-top .edu-staff-main{min-width:0}
+.edu-staff-profile-top .edu-staff-main b{font-size:1.05rem;color:#183754;overflow-wrap:anywhere}
+.edu-staff-profile-editor{margin-top:14px;border-top:1px solid #e7edf4;padding-top:12px}
+.edu-staff-profile-editor summary{font-weight:800;color:#2368c9;cursor:pointer;padding:5px 0}
+.edu-staff-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:12px 0}
+.edu-staff-profile-grid label{display:grid;gap:6px;font-size:.86rem;font-weight:650;color:#304d68;min-width:0}
+.edu-staff-profile-grid input,.edu-staff-profile-grid textarea{width:100%;min-width:0;padding:10px;border:1px solid #d3dfec;border-radius:10px;background:#fff;color:#1b3550}
+.edu-staff-profile-grid .edu-staff-wide{grid-column:1/-1}
+.edu-staff-profile-form>button{margin-top:6px}
+@media(max-width:560px){.edu-subject-add-form,.edu-staff-profile-grid{grid-template-columns:1fr}.edu-subject-add-form>*{grid-column:1/-1}.edu-staff-profile-grid .edu-staff-wide{grid-column:1}.edu-stat-grid .edu-stat-card{padding:13px;grid-template-columns:38px minmax(0,1fr);column-gap:9px}.edu-stat-grid .edu-stat-card>span{width:36px;height:36px;font-size:21px}.edu-directory-class{padding:12px}}
