@@ -334,6 +334,10 @@ async function showSchoolDashboard(id,portalRole){
  document.getElementById("edu-quick-grid").onclick=e=>{const b=e.target.closest("[data-target]");if(b)openDashboardModule(b.dataset.target);};
 
  let classBrowser=null,staffWorkspace=null;
+ staffWorkspace=document.createElement("section");staffWorkspace.className="edu-module-page";staffWorkspace.hidden=true;
+ staffWorkspace.innerHTML="<button type='button' class='btn btn-outline edu-page-back' id='edu-staff-back'>← Back to dashboard</button><div class='edu-module-heading'><span class='eyebrow'>PEOPLE & ACCESS</span><h2>Staff management</h2><p>Manage staff accounts, responsibilities, classes and access.</p></div><div class='edu-staff-loading'><p class='empty-state'>Preparing staff management tools…</p></div>";
+ document.querySelector(".workspace").appendChild(staffWorkspace);
+ staffWorkspace.querySelector("#edu-staff-back").onclick=()=>{staffWorkspace.hidden=true;overview.hidden=false;};
  classBrowser=document.createElement("section");classBrowser.className="edu-module-page";classBrowser.hidden=true;
  classBrowser.innerHTML="<button type='button' class='btn btn-outline edu-page-back' id='edu-classes-back'>← Back to dashboard</button><div class='edu-module-heading'><span class='eyebrow'>SCHOOL DIRECTORY</span><h2>Registered classes</h2><p>Choose a class, then an arm, to see its students, subject teachers and attendance.</p></div><div id='edu-class-browser-stage'><p class='empty-state'>Loading classes…</p></div>";
  document.querySelector(".workspace").appendChild(classBrowser);
@@ -806,7 +810,7 @@ async function showSchoolDashboard(id,portalRole){
   if(!canManage)return;
   const [classes,staff,students]=await Promise.all([
    db.from("classes").select("id,name,is_active").eq("school_id",id).order("name"),
-   db.from("school_memberships").select("user_id,role,is_active,profiles(full_name)").eq("school_id",id).in("role",["teacher","class_teacher","form_master"]),
+   db.from("school_memberships").select("user_id,role,is_active,profiles(full_name)").eq("school_id",id).in("role",["teacher","class_teacher","form_master","sub_admin"]),
    db.from("student_records").select("id,user_id,full_name,admission_number,is_active,profiles(full_name),classes(name)").eq("school_id",id).order("admission_number")
   ]);
   if(classes.error||staff.error||students.error){notify((classes.error||staff.error||students.error).message);return;}
@@ -842,9 +846,7 @@ async function showSchoolDashboard(id,portalRole){
  }
 
  if(canManage){
-  staffWorkspace=document.createElement("section");staffWorkspace.className="edu-module-page";staffWorkspace.hidden=true;
-  staffWorkspace.innerHTML="<button type='button' class='btn btn-outline edu-page-back' id='edu-staff-back'>← Back to dashboard</button><div class='edu-module-heading'><span class='eyebrow'>PEOPLE & ACCESS</span><h2>Staff management</h2><p>Register staff, review existing accounts, manage access and assign responsibilities.</p></div><section class='edu-staff-directory'><div class='edu-staff-directory-head'><div><h3>Existing staff</h3><p>Login email and current role are shown here. Existing passwords are never retrievable; set a new password when needed.</p></div><button type='button' class='btn btn-outline' id='edu-staff-refresh'>Refresh list</button></div><div id='edu-staff-directory-list'><p class='empty-state'>Loading staff accounts…</p></div></section>";
-  document.querySelector(".workspace").appendChild(staffWorkspace);
+  staffWorkspace.innerHTML="<button type='button' class='btn btn-outline edu-page-back' id='edu-staff-back'>← Back to dashboard</button><div class='edu-module-heading'><span class='eyebrow'>PEOPLE & ACCESS</span><h2>Staff management</h2><p>Register staff, review existing accounts, manage access and assign responsibilities.</p></div><section class='edu-staff-directory'><div class='edu-staff-directory-head'><div><h3>Existing staff</h3><p>Login email and current role are shown here. Passwords are protected and cannot be viewed; use reset password to issue a new one.</p></div><button type='button' class='btn btn-outline' id='edu-staff-refresh'>Refresh list</button></div><div id='edu-staff-directory-list'><p class='empty-state'>Loading staff accounts…</p></div></section>";
   staffWorkspace.querySelector("#edu-staff-back").onclick=()=>{staffWorkspace.hidden=true;overview.hidden=false;};
   const createArticle=document.querySelector(".edu-account-creation");
   const assignArticle=document.querySelector(".edu-assignment-panel");
