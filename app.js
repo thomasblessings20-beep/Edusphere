@@ -383,9 +383,9 @@ async function showSchoolDashboard(id,portalRole){
    schoolTools.scrollIntoView({behavior:"smooth",block:"start"});
   }
   recordButton.onclick=()=>{hideDashboardSections("records");renderRecordClasses();};
-  document.getElementById("records-back-dashboard").onclick=()=>hideDashboardSections(null);
+  document.getElementById("records-back-dashboard").onclick=()=>{hideDashboardSections(null);document.querySelector(".school-tools").hidden=true;document.querySelector(".lesson-jump").hidden=true;document.querySelector(".workspace-note").hidden=true;};
   admissionButton.onclick=()=>{hideDashboardSections("admissions");renderAdmissionClasses();};
-  document.getElementById("admissions-back-dashboard").onclick=()=>hideDashboardSections(null);
+  document.getElementById("admissions-back-dashboard").onclick=()=>{hideDashboardSections(null);document.querySelector(".school-tools").hidden=true;document.querySelector(".lesson-jump").hidden=true;document.querySelector(".workspace-note").hidden=true;};
   async function renderAdmissionClasses(){
    admissionClass=null;admissionArm=null;
    document.getElementById("admissions-breadcrumb").textContent="All registered classes";
