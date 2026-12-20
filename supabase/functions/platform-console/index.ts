@@ -14,6 +14,32 @@ Deno.serve(async(req:Request)=>{
   const {data:dev}=await admin.from("platform_developers").select("user_id").eq("user_id",user.id).eq("is_active",true).maybeSingle();
   const body=await req.json(),action=String(body.action||""),schoolId=body.school_id?String(body.school_id):null;
   const log=async(sid:string|null,name:string,details:unknown)=>{await admin.from("school_audit_logs").insert({school_id:sid,actor_id:user.id,action:name,details:details||{}});};
+  if(action==="create_school_user"){
+   if(!schoolId)return send({error:"Choose a school first."},400);
+   const {data:membership,error:membershipError}=await admin.from("school_memberships").select("role,is_active").eq("school_id",schoolId).eq("user_id",user.id).maybeSingle();
+   if(membershipError)throw membershipError;
+   if(!membership?.is_active||!["school_owner","school_admin"].includes(membership.role))return send({error:"Only an active School Admin can create accounts for this school."},403);
+   const role=String(body.role||""),fullName=String(body.full_name||"").trim().toUpperCase(),email=String(body.email||"").trim().toLowerCase(),password=String(body.password||""),phone=String(body.phone||"").trim(),classId=body.class_id?String(body.class_id):null,studentRecordId=body.student_record_id?String(body.student_record_id):null;
+   const staffRoles=["teacher","class_teacher","form_master"];
+   if(!["student",...staffRoles].includes(role))return send({error:"Choose a valid staff or student role."},400);
+   if(!fullName||!email||password.length<8)return send({error:"Full name, valid email and a password of at least 8 characters are required."},400);
+   if(role==="student"&&!studentRecordId)return send({error:"Select the admitted student record to connect to this login."},400);
+   if(role!=="student"&&["class_teacher","form_master"].includes(role)&&!classId)return send({error:"Select the class this class teacher or form teacher will supervise."},400);
+   if(classId){const {data:klass,error:classError}=await admin.from("classes").select("id").eq("id",classId).eq("school_id",schoolId).maybeSingle();if(classError)throw classError;if(!klass)return send({error:"The selected class does not belong to this school."},400);}
+   let studentRecord:any=null;
+   if(role==="student"){const {data:record,error:recordError}=await admin.from("student_records").select("id,user_id,full_name,school_id,is_active").eq("id",studentRecordId).eq("school_id",schoolId).maybeSingle();if(recordError)throw recordError;if(!record||!record.is_active)return send({error:"The student record is missing or inactive."},404);if(record.user_id)return send({error:"This student already has a login account linked. Use the existing account or contact the administrator."},409);studentRecord=record;}
+   const {data:created,error:createError}=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:fullName,school_id:schoolId,school_role:role}});
+   if(createError){if(/already|registered|exists/i.test(createError.message||""))return send({error:"This email address already has an EduSphere account. Use a different email or contact the administrator."},409);throw createError;}
+   const newUser=created.user;if(!newUser)return send({error:"The login account could not be created."},500);
+   try{
+    const {error:profileError}=await admin.from("profiles").upsert({id:newUser.id,full_name:fullName,phone:phone||null},{onConflict:"id"});if(profileError)throw profileError;
+    const {error:memberError}=await admin.from("school_memberships").upsert({school_id:schoolId,user_id:newUser.id,role,is_active:true},{onConflict:"school_id,user_id"});if(memberError)throw memberError;
+    if(role==="student"){const {error:linkError}=await admin.from("student_records").update({user_id:newUser.id}).eq("id",studentRecordId).eq("school_id",schoolId).is("user_id",null);if(linkError)throw linkError;}
+    if(["class_teacher","form_master"].includes(role)){const {error:formError}=await admin.from("class_form_teachers").upsert({school_id:schoolId,class_id:classId,teacher_user_id:newUser.id,assigned_by:user.id},{onConflict:"school_id,class_id"});if(formError)throw formError;}
+   }catch(setupError){await admin.auth.admin.deleteUser(newUser.id);throw setupError;}
+   await log(schoolId,"create_school_user",{user_id:newUser.id,role,email,full_name:fullName,class_id:classId,student_record_id:studentRecordId});
+   return send({success:true,user_id:newUser.id,role,message:role==="student"?"Student login created and linked to the admission record.": "Staff login created. Assign teaching subjects in Staff Responsibilities."});
+  }
   if(action==="list_schools"){
    if(!dev)return send({error:"Developer access has not been assigned to this account."},403);
    const {data,error}=await admin.from("schools").select("*").order("created_at",{ascending:false});if(error)throw error;
