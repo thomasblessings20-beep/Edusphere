@@ -846,10 +846,8 @@ async function showSchoolDashboard(id,portalRole){
   staffWorkspace.innerHTML="<button type='button' class='btn btn-outline edu-page-back' id='edu-staff-back'>← Back to dashboard</button><div class='edu-module-heading'><span class='eyebrow'>PEOPLE & ACCESS</span><h2>Staff management</h2><p>Register staff, review existing accounts, manage access and assign responsibilities.</p></div><section class='edu-staff-directory'><div class='edu-staff-directory-head'><div><h3>Existing staff</h3><p>Login email and current role are shown here. Existing passwords are never retrievable; set a new password when needed.</p></div><button type='button' class='btn btn-outline' id='edu-staff-refresh'>Refresh list</button></div><div id='edu-staff-directory-list'><p class='empty-state'>Loading staff accounts…</p></div></section>";
   document.querySelector(".workspace").appendChild(staffWorkspace);
   staffWorkspace.querySelector("#edu-staff-back").onclick=()=>{staffWorkspace.hidden=true;overview.hidden=false;};
-  const staffArticle=document.getElementById("admin-staff-list")?.closest(".admin-control-panel");
   const createArticle=document.querySelector(".edu-account-creation");
   const assignArticle=document.querySelector(".edu-assignment-panel");
-  if(staffArticle)staffWorkspace.appendChild(staffArticle);
   if(createArticle)staffWorkspace.appendChild(createArticle);
   if(assignArticle)staffWorkspace.appendChild(assignArticle);
   async function loadStaffDirectory(){
