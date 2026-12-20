@@ -794,3 +794,47 @@ body{background:#fff!important;color:#15243b}
 #admin-controls[hidden],#exam-centre[hidden],#records-panel[hidden],#admissions-panel[hidden],.school-tools[hidden],.edu-role-overview[hidden]{display:none!important}
 .academic-tab-panel{min-width:0}
 @media(max-width:760px){.edu-module-toolbar{align-items:flex-start}.edu-module-context{width:100%}.edu-module-toolbar .btn{width:100%}}
+
+
+/* Class browser and staff management workspaces */
+.edu-module-page{background:#f5f8fd;border:1px solid #e1e9f4;border-radius:20px;padding:clamp(14px,3vw,24px);margin:18px 0;min-width:0}
+.edu-module-heading{margin:16px 0 20px}
+.edu-module-heading h2{margin:5px 0;font-size:clamp(1.35rem,3vw,1.8rem);color:#183451}
+.edu-module-heading p,.edu-staff-directory-head p{color:#718096;margin:5px 0 0;line-height:1.5}
+.edu-browser-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:16px}
+.edu-browser-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-align:left;padding:18px;border:1px solid #dce6f2;border-radius:16px;background:white;color:#193b5b;min-width:0;cursor:pointer;box-shadow:0 4px 14px #1a3b6510;transition:transform .18s ease,box-shadow .18s ease}
+.edu-browser-card:hover,.edu-browser-card:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px #1a3b6520;border-color:#83b1e6;outline:none}
+.edu-browser-card>span{font-size:1.6rem;background:#edf4ff;border-radius:12px;padding:8px}
+.edu-browser-card b{font-size:1.05rem;overflow-wrap:anywhere}
+.edu-browser-card small{color:#718096}
+.edu-browser-card strong{color:#1767bd;font-size:.85rem;margin-top:4px}
+.edu-detail-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.edu-detail-tabs button{border:1px solid #d6e1ef;border-radius:999px;padding:10px 16px;background:white;color:#38536d;font-weight:650}
+.edu-detail-tabs button.active{background:#1d66bd;color:white;border-color:#1d66bd}
+.edu-detail-summary{display:flex;align-items:center;gap:12px;background:white;border:1px solid #e0e8f2;border-radius:14px;padding:14px;margin-bottom:12px}
+.edu-detail-summary b{font-size:1.5rem;color:#1b5da8}
+.edu-detail-summary span{color:#61758b}
+.edu-roster-list{display:grid;gap:8px}
+.edu-roster-row{display:flex;align-items:center;gap:12px;justify-content:space-between;background:white;border:1px solid #e3eaf2;border-radius:12px;padding:12px;min-width:0}
+.edu-roster-row>div{display:grid;gap:4px;min-width:0;flex:1}
+.edu-roster-row b{overflow-wrap:anywhere;color:#1b3652}
+.edu-roster-row small{color:#718096}
+.edu-attendance-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.edu-attendance-stats article{background:white;border:1px solid #e3eaf2;border-radius:12px;padding:14px;min-width:0}
+.edu-attendance-stats b,.edu-attendance-stats small{display:block;overflow-wrap:anywhere}
+.edu-attendance-stats b{font-size:1.3rem;color:#1d66bd}
+.edu-attendance-stats small{color:#718096;margin-top:4px}
+.edu-page-back{margin-bottom:8px}
+.edu-staff-directory{background:white;border:1px solid #e0e8f2;border-radius:16px;padding:16px;margin:18px 0}
+.edu-staff-directory-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.edu-staff-directory-head h3{margin:0;color:#193b5b}
+.edu-staff-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;border:1px solid #e4ebf3;border-radius:14px;padding:14px;margin:10px 0}
+.edu-staff-main{display:grid;gap:5px;min-width:0}
+.edu-staff-main b{color:#193b5b;font-size:1.05rem;overflow-wrap:anywhere}
+.edu-staff-main small{color:#6c7d90;overflow-wrap:anywhere}
+.edu-staff-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;align-items:end}
+.edu-staff-actions label{display:grid;gap:6px;color:#536a82;font-size:.86rem;font-weight:650;min-width:0}
+.edu-staff-actions input,.edu-staff-actions select{width:100%;min-width:0;border:1px solid #d7e1ed;border-radius:10px;padding:10px;background:white;color:#243b53}
+.edu-staff-actions button{min-height:42px}
+.edu-staff-row-feedback{margin:0}
+@media(max-width:480px){.edu-module-page{padding:12px;border-radius:14px}.edu-attendance-stats{grid-template-columns:1fr}.edu-staff-directory{padding:12px}.edu-roster-row{align-items:flex-start;flex-wrap:wrap}}
