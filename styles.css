@@ -845,3 +845,18 @@ body{background:#fff!important;color:#15243b}
 .edu-create-form,.edu-assignment-grid{min-width:0}
 .edu-staff-row-feedback{overflow-wrap:anywhere}
 .edu-staff-actions button{white-space:normal}
+
+/* Complete staff management tabs and forms */
+.edu-staff-tabbar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0;padding:6px;border-radius:14px;background:#eaf1fa}
+.edu-staff-tabbar button{border:1px solid transparent;border-radius:10px;background:transparent;color:#49627d;padding:11px 15px;font-weight:750;cursor:pointer}
+.edu-staff-tabbar button.active{background:#fff;color:#175ca8;border-color:#dbe6f3;box-shadow:0 4px 12px #173b650c}
+.edu-staff-pane{background:#fff;border:1px solid #e1e9f3;border-radius:16px;padding:16px;margin:14px 0;min-width:0}
+.edu-staff-formcard{padding:16px;border:1px solid #e1e9f3;border-radius:15px;background:#fff;margin:12px 0;min-width:0}
+.edu-staff-formcard h3{margin:0 0 8px;color:#193b5b}
+.edu-staff-formcard>p{color:#6b7e92;margin:0 0 12px}
+.edu-password-field{display:flex;gap:8px;min-width:0}
+.edu-password-field input{flex:1;min-width:0}
+.edu-staff-empty{padding:18px;border:1px dashed #cbd9e8;border-radius:14px;text-align:center}
+.edu-staff-empty p{color:#718096}
+.edu-staff-pane[hidden]{display:none!important}
+@media(max-width:520px){.edu-staff-tabbar{display:grid;grid-template-columns:1fr}.edu-staff-tabbar button{text-align:left}.edu-staff-pane,.edu-staff-formcard{padding:12px}.edu-password-field .btn{padding:8px 10px}}
