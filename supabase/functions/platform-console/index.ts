@@ -69,6 +69,7 @@ Deno.serve(async(req:Request)=>{
    if(["class_teacher","form_master","sub_admin"].includes(role)){
     const {error:assignError}=await admin.from("class_form_teachers").upsert({school_id:schoolId,class_id:classId,teacher_user_id:targetId,assigned_by:user.id},{onConflict:"school_id,class_id"});if(assignError)throw assignError;
    }
+   else {const {error:removeError}=await admin.from("class_form_teachers").delete().eq("school_id",schoolId).eq("teacher_user_id",targetId);if(removeError)throw removeError;}
    await log(schoolId,"update_school_staff_role",{user_id:targetId,role,class_id:classId});
    return send({success:true,message:"Staff responsibility updated successfully."});
   }
