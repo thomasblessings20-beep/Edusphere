@@ -309,6 +309,7 @@ function showSchoolRoleChooser(id){
   {key:"student",title:"Student",icon:"🎓",desc:"Lessons, assignments, examinations and personal results",allowed:["student"]}
  ];
  main.innerHTML=`<section class="workspace"><div class="workspace-head"><div><span class="eyebrow">SCHOOL PORTAL ACCESS</span><h1>${escapeHtml(school.name)}</h1><p>Select the account workspace you have been assigned by this school.</p></div><button class="btn btn-outline" id="back-schools">My schools</button></div><div class="role-login-grid">${roles.map(r=>{const allowed=r.allowed.includes(m.role);return '<article class="role-login-card '+(allowed?'role-available':'role-locked')+'"><div class="role-login-icon">'+r.icon+'</div><h3>'+r.title+'</h3><p>'+r.desc+'</p><button class="btn '+(allowed?'btn-primary':'btn-outline')+' role-enter" data-role="'+r.key+'" '+(allowed?'':'disabled')+'>'+(allowed?'Enter as '+r.title:'Not assigned to this account')+' →</button></article>';}).join("")}</div><p class="role-access-note">For security, each button only opens a role linked to your signed-in school account. Ask your school administrator to create or assign another staff or student account if needed.</p><button class="btn btn-outline" id="role-signout">Sign out</button></section>`;
+ void renderExamCentre(id,m.role);
  document.getElementById("back-schools").onclick=loadWorkspace;
  document.getElementById("role-signout").onclick=async()=>{await db.auth.signOut({scope:"local"});location.reload()};
  main.querySelectorAll(".role-enter:not(:disabled)").forEach(b=>b.onclick=()=>showSchoolDashboard(id,b.dataset.role));
@@ -900,7 +901,7 @@ await refreshStaffDirectory();await refreshStaffAssignments();
  }
 
  
- await renderExamCentre(id,m.role);
+
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 let eduDemoStep=0;
@@ -1000,7 +1001,7 @@ if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addE
 async function renderExamCentre(schoolId,role){
  const root=document.getElementById("exam-centre-content");if(!root)return;
  if(!["school_owner","school_admin","teacher","class_teacher","form_master"].includes(role)){await renderStudentCBT(schoolId);return;}
- root.innerHTML=`<div class="exam-tabs"><span>01 Question bank</span><span>02 Set examination</span><span>03 Compile results</span></div>
+ root.innerHTML=`<div class="exam-workspace-toolbar"><button type="button" class="btn btn-outline" id="exam-registered-students">👩‍🎓 Registered students</button></div><div class="exam-tabs"><span>01 Question bank</span><span>02 Set examination</span><span>03 Compile results</span></div>
  <div class="exam-grid"><form class="exam-card" id="question-entry"><h3>＋ Enter questions</h3>
  <label>Question bank name<input name="bank" required placeholder="JSS 1 Mathematics – First Term"></label>
  <label>Subject<select name="subject" id="exam-subject" required></select></label>
@@ -1019,6 +1020,37 @@ async function renderExamCentre(schoolId,role){
  <label>Duration (minutes)<input name="duration" type="number" min="1" max="300" value="60" required></label>
  <label>Instructions<textarea name="instructions" rows="2" placeholder="Candidate instructions"></textarea></label>
  <button class="btn btn-primary" type="submit">Create examination</button></form></div>
+
+ document.getElementById("exam-registered-students").onclick=renderRegisteredStudents;
+ async function renderRegisteredStudents(){
+  root.innerHTML="<button type='button' class='btn btn-outline' id='exam-students-back'>← Back to examination tools</button><div class='exam-student-register-heading'><span class='eyebrow'>SCHOOL REGISTER</span><h3>Registered students</h3><p>Students are arranged by class from Basic 7 through SSS 3, with Arms A, B and C in order.</p></div><div id='exam-registered-student-list'><p class='empty-state'>Loading registered students…</p></div>";
+  root.querySelector("#exam-students-back").onclick=()=>renderExamCentre(schoolId,role);
+  const [classesResult,armsResult,studentsResult]=await Promise.all([
+   db.from("classes").select("id,name,is_active").eq("school_id",schoolId).eq("is_active",true),
+   db.from("class_arms").select("id,class_id,arm").eq("school_id",schoolId),
+   db.from("student_records").select("id,full_name,admission_number,gender,admission_type,class_id,arm_id").eq("school_id",schoolId).eq("is_active",true).order("full_name")
+  ]);
+  const error=classesResult.error||armsResult.error||studentsResult.error,box=root.querySelector("#exam-registered-student-list");
+  if(error){box.innerHTML="<p class='records-error'>Could not load registered students: "+escapeHtml(error.message)+"</p>";return;}
+  const classRank=name=>{
+   const n=String(name||"").toLowerCase().replace(/[-_]/g," ").replace(/\s+/g," ").trim();
+   const m=n.match(/^(basic|jss|sss)\s*(\d+)$/);if(!m)return 999;
+   const group={basic:0,jss:1,sss:2}[m[1]],level=Number(m[2]);
+   if((group===0&&level>=7&&level<=9)||(group>0&&level>=1&&level<=3))return group*3+(group===0?level-7:level-1);
+   return 999;
+  };
+  const classes=(classesResult.data||[]).filter(c=>classRank(c.name)!==999).sort((a,b)=>classRank(a.name)-classRank(b.name)||a.name.localeCompare(b.name));
+  const arms=armsResult.data||[],students=studentsResult.data||[];
+  if(!classes.length){box.innerHTML="<p class='empty-state'>No active classes from Basic 7 to SSS 3 were found. Check that these classes have been registered and activated under Academic Setup.</p>";return;}
+  box.innerHTML=classes.map(klass=>{
+   const classArms=arms.filter(a=>a.class_id===klass.id),pupils=students.filter(x=>x.class_id===klass.id);
+   return "<section class='exam-student-class'><div class='exam-student-class-head'><h4>"+escapeHtml(klass.name)+"</h4><span>"+pupils.length+" students</span></div><div class='exam-student-arm-grid'>"+["A","B","C"].map(letter=>{
+    const arm=classArms.find(a=>String(a.arm).toUpperCase()===letter);
+    const list=arm?pupils.filter(p=>p.arm_id===arm.id).sort((a,b)=>(a.full_name||"").localeCompare(b.full_name||"")):[];
+    return "<article class='exam-student-arm'><div class='exam-student-arm-head'><b>Arm "+letter+"</b><span>"+list.length+" students</span></div>"+(!arm?"<p class='empty-state'>Arm "+letter+" has not been created.</p>":list.length?"<ol class='exam-student-list'>"+list.map(p=>"<li><span><b>"+escapeHtml(p.full_name||"Name not entered")+"</b><small>"+escapeHtml(p.admission_number||"No admission number")+(p.admission_type==="temporary"?" · Temporary admission":"")+"</small></span></li>").join("")+"</ol>":"<p class='empty-state'>No active students registered in this arm.</p>")+"</article>";
+   }).join("")+"</div></section>";
+  }).join("");
+ }
  <div class="exam-card exam-results" id="school-account-card"><h3>＋ Register students and staff</h3><p>Invite a student, class teacher or form master/mistress by email. Students are linked to their class and admission number.</p><form id="school-account-form" class="school-account-form"><label>Full name<input name="full_name" required></label><label>Email address<input name="email" type="email" required></label><label>Phone number<input name="phone"></label><label>Account type<select name="role" id="school-account-role"><option value="student">Student</option><option value="teacher">Teacher</option><option value="class_teacher">Class Teacher</option><option value="form_master">Form Master / Mistress</option></select></label><div id="student-account-fields"><label>Class<select name="class_id" id="account-class"></select></label><label>Admission number<input name="admission_number" placeholder="e.g. EDU/2026/001"></label></div><button class="btn btn-primary" type="submit">Send account invitation</button><p id="school-account-message" class="exam-hint"></p></form></div>
  <div class="exam-card exam-results"><div class="exam-results-head"><div><h3>Examination register & result compilation</h3><p>Track submissions, enter marks and review class performance.</p></div><button class="btn btn-outline" id="refresh-exams" type="button">↻ Refresh</button></div><div id="exam-register"><p class="empty-state">Loading examinations…</p></div></div><div class="exam-card exam-results"><h3>School grading scale</h3><p>Set the percentage bands and remarks used on student result sheets.</p><form id="grade-scale-form" class="grade-scale-form"><input name="grade" placeholder="Grade (e.g. A)" required><input name="minimum" type="number" min="0" max="100" step="0.5" placeholder="Minimum %" required><input name="maximum" type="number" min="0" max="100" step="0.5" placeholder="Maximum %" required><input name="remark" placeholder="Remark (e.g. Excellent)" required><button class="btn btn-primary" type="submit">Add grade band</button></form><div id="grade-scale-list"></div></div>`;
  const [sr,cr]=await Promise.all([db.from("subjects").select("id,name").eq("school_id",schoolId).order("name"),db.from("classes").select("id,name").eq("school_id",schoolId).order("name")]);
