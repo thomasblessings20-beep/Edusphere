@@ -104,7 +104,7 @@ function attachLocationSelectors(form){
 function showForm(mode){
  modal.hidden=false;
  const register=mode==="register",developer=mode==="developer",developerRegister=mode==="developer-register";
- content.innerHTML=register?`<h2 id="modal-title">Register your school</h2><p class="sub">Create your secure school owner account. Your school will be submitted for platform approval.</p><form id="school-form">
+ content.innerHTML=register?`<h2 id="modal-title">Register your school</h2><p class="sub">Create your secure school owner account. Your school will be submitted for platform approval.</p><form id="school-form"><input name="company_fax" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px" value="">
  <label class="field"><span>School name</span><input name="school" required maxlength="120" placeholder="e.g. Bright Future Academy"></label>
  <label class="field"><span>Your full name</span><input name="fullName" required maxlength="100" placeholder="School proprietor / administrator"></label>
  <label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="you@school.com"></label>
@@ -179,10 +179,10 @@ function showForm(mode){
      showDeveloperVerification(data.email,data.fullName,data.password,"signup");
     }
    }else if(register){
-    const {data:auth,error}=await db.auth.signUp({email:data.email,password:data.password,options:{emailRedirectTo:`${window.location.origin}${window.location.pathname}`,data:{full_name:data.fullName,school_name:data.school,phone:data.phone,education_level:data.level,address:data.address,city:data.city,town:data.city,lga:data.lga,state:data.state,country:data.country,registration_number:data.registration_number,school_type:data.school_type,website:data.website}}});
-    if(error)throw error;
-    if(auth.session){await provisionSchool();await loadWorkspace();}
-    else{content.innerHTML='<h2>Check your email</h2><p class="sub">EduSphere has created your account request. Open the confirmation link sent to your email, then return here and sign in to finish setting up your school.</p><button class="btn btn-primary" data-action="login">Continue to sign in</button>';content.querySelector('[data-action="login"]').onclick=()=>showForm("login");}
+    const result=await db.functions.invoke("school-registration",{body:{action:"register_school",school:data.school,full_name:data.fullName,email:data.email,phone:data.phone,address:data.address,country:data.country,state:data.state,lga:data.lga,city:data.city,registration_number:data.registration_number,school_type:data.school_type,website:data.website,level:data.level,password:data.password,company_fax:data.company_fax||""}});
+    if(result.error||result.data?.error)throw new Error(result.data?.error||result.error?.message||"School registration could not be completed.");
+    content.innerHTML='<div class="success-panel"><span class="role-login-icon">🏫</span><h2>Registration submitted</h2><p class="sub">'+escapeHtml(result.data?.message||"Your school registration has been received and is awaiting platform approval.")+'</p><p>Your login account has already been created. You do not need to verify your email. Once the developer approves the school, sign in using the email address and password you created.</p><button class="btn btn-primary" id="school-registration-login">Continue to sign in</button></div>';
+    document.getElementById("school-registration-login").onclick=()=>showForm("login");
    }else{
     selectedLoginSchoolId=developer?null:data.school_id;
     const {data:auth,error}=await db.auth.signInWithPassword({email:data.email,password:data.password});if(error)throw error;
