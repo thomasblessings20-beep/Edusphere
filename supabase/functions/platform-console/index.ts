@@ -40,6 +40,38 @@ Deno.serve(async(req:Request)=>{
    await log(schoolId,"create_school_user",{user_id:newUser.id,role,email,full_name:fullName,class_id:classId,student_record_id:studentRecordId});
    return send({success:true,user_id:newUser.id,role,message:role==="student"?"Student login created and linked to the admission record.": "Staff login created. Assign teaching subjects in Staff Responsibilities."});
   }
+  if(["list_school_staff","set_school_user_password","update_school_staff_role"].includes(action)){
+   if(!schoolId)return send({error:"Choose a school first."},400);
+   const {data:callerMembership,error:callerError}=await admin.from("school_memberships").select("role,is_active").eq("school_id",schoolId).eq("user_id",user.id).maybeSingle();
+   if(callerError)throw callerError;
+   if(!callerMembership?.is_active||!["school_owner","school_admin"].includes(callerMembership.role))return send({error:"Only an active School Admin can manage staff accounts."},403);
+   if(action==="list_school_staff"){
+    const {data:members,error:memberError}=await admin.from("school_memberships").select("user_id,role,is_active,created_at,profiles(full_name,phone)").eq("school_id",schoolId).in("role",["teacher","class_teacher","form_master","sub_admin"]).order("created_at");
+    if(memberError)throw memberError;
+    const authUsers:any[]=[];for(let page=1;page<=20;page++){const {data:batch,error:userError}=await admin.auth.admin.listUsers({page,perPage:1000});if(userError)throw userError;authUsers.push(...(batch.users||[]));if(!batch.users||batch.users.length<1000)break;}
+    const byId=new Map(authUsers.map((u:any)=>[u.id,u]));
+    return send({staff:(members||[]).map((m:any)=>{const account=byId.get(m.user_id);return {...m,email:account?.email||null,email_confirmed:!!account?.email_confirmed_at};})});
+   }
+   const targetId=String(body.user_id||"");if(!targetId)return send({error:"Select a staff account."},400);
+   const {data:target,error:targetError}=await admin.from("school_memberships").select("role").eq("school_id",schoolId).eq("user_id",targetId).maybeSingle();
+   if(targetError)throw targetError;if(!target||!["teacher","class_teacher","form_master","sub_admin"].includes(target.role))return send({error:"Staff account not found."},404);
+   if(action==="set_school_user_password"){
+    const password=String(body.password||"");if(password.length<8)return send({error:"New password must contain at least 8 characters."},400);
+    const {error:passwordError}=await admin.auth.admin.updateUserById(targetId,{password});if(passwordError)throw passwordError;
+    await log(schoolId,"reset_staff_password",{user_id:targetId});
+    return send({success:true,message:"Staff password reset successfully. Share the new password privately."});
+   }
+   const role=String(body.role||"");if(!["teacher","class_teacher","form_master","sub_admin"].includes(role))return send({error:"Choose a valid staff role."},400);
+   const classId=body.class_id?String(body.class_id):null;
+   if(["class_teacher","form_master","sub_admin"].includes(role)&&!classId)return send({error:"Choose a class for this responsibility."},400);
+   if(classId){const {data:klass,error:classError}=await admin.from("classes").select("id").eq("id",classId).eq("school_id",schoolId).maybeSingle();if(classError)throw classError;if(!klass)return send({error:"The selected class does not belong to this school."},400);}
+   const {error:updateError}=await admin.from("school_memberships").update({role}).eq("school_id",schoolId).eq("user_id",targetId);if(updateError)throw updateError;
+   if(["class_teacher","form_master","sub_admin"].includes(role)){
+    const {error:assignError}=await admin.from("class_form_teachers").upsert({school_id:schoolId,class_id:classId,teacher_user_id:targetId,assigned_by:user.id},{onConflict:"school_id,class_id"});if(assignError)throw assignError;
+   }
+   await log(schoolId,"update_school_staff_role",{user_id:targetId,role,class_id:classId});
+   return send({success:true,message:"Staff responsibility updated successfully."});
+  }
   if(action==="list_schools"){
    if(!dev)return send({error:"Developer access has not been assigned to this account."},403);
    const {data,error}=await admin.from("schools").select("*").order("created_at",{ascending:false});if(error)throw error;
